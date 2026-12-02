@@ -12,7 +12,7 @@ const { toggle, isDark } = useTheme()
 
 <template>
   <div class="topbar">
-    <span class="logo">推し活タイムマシン</span>
+    <span class="logo">視聴履歴分析</span>
     <span class="spacer" />
     <button v-if="dataset" type="button" class="ghost" @click="reset">別のファイルを読む</button>
     <button type="button" class="ghost" :aria-label="isDark() ? 'ライトテーマにする' : 'ダークテーマにする'" @click="toggle">

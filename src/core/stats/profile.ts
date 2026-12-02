@@ -1,7 +1,7 @@
 import type { Dataset } from '../types'
 import type { Ctx } from './select'
 
-/** 頻道的「出会い」記錄。全部以全期間為準（不受篩選影響） */
+/** 頻道的「初回視聴」記錄。全部以全期間為準（不受篩選影響） */
 export interface Profile {
   c: number
   first: number

@@ -5,9 +5,9 @@ import Ticket from './Ticket.vue'
 
 <template>
   <main class="gate">
-    <h1><span>推しと過ごした</span><span>時間を、</span><br class="wide" /><span>さかのぼる。</span></h1>
+    <h1><span>YouTube の</span><span>視聴履歴を、</span><br class="wide" /><span>分析する。</span></h1>
     <p class="intro">
-      YouTube の視聴履歴（Google Takeout）を読み込むと、いつ、だれを、どれくらい見ていたかをふりかえれます。
+      Google Takeout で書き出した視聴履歴を読み込むと、期間、チャンネル、時間帯ごとの視聴の傾向を集計します。
     </p>
     <Ticket />
     <p class="privacy">

@@ -30,7 +30,7 @@ function sameDayLastYear(di: number): number {
 }
 
 /**
- * この日のタイムマシン：那一天的所有記錄（含社群貼文）。
+ * この日の視聴：那一天的所有記錄（含社群貼文）。
  * 不受年份篩選影響（「1年前の今日」可能落在沒選的年份），但遵守「選んだチャンネルだけ」
  */
 export function dayView(ctx: Ctx, di: number): { di: number; items: DayItem[]; yearAgo: number | null } {

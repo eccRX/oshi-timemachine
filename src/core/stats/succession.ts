@@ -12,7 +12,7 @@ export interface Reign {
 
 const MIN_TOTAL = 10
 
-/** 推し変年表：每個期間的第 1 名；相鄰期間同一人就合併成一段在位 */
+/** 期間ごとの 1 位：每個期間的第 1 名；相鄰期間同一人就合併成一段在位 */
 export function succession(ctx: Ctx, unit: 'quarter' | 'month'): Reign[] {
   const { ds, d, W } = ctx
   const per = new Map<number, { tot: number; ch: Map<number, number> }>()

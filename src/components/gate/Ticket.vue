@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// 推し活きっぷ：首頁的上傳區，讀完之後印上日期並蓋剪票章（全站唯一的編排動畫）
+// 票券造型的上傳區：首頁的上傳區，讀完之後印上日期並蓋剪票章（全站唯一的編排動畫）
 import { computed, ref } from 'vue'
 import { useDataset } from '../../composables/useDataset'
 import { dJP, fmt } from '../../core/format'
@@ -42,7 +42,7 @@ function drop(e: DragEvent) {
     @drop.prevent="drop"
   >
     <header class="head">
-      <span class="brand">推し活タイムマシン</span>
+      <span class="brand">視聴履歴分析</span>
       <span class="kind">乗車券</span>
     </header>
 

@@ -32,6 +32,9 @@ const AGENCY_RX: [number, RegExp][] = [
 ]
 const CLIP_CH = /切り抜き|切抜|烤肉|熟肉|翻訳|精華|まとめ/
 
+/** 字串裡含有事務所名稱（「にじさんじ所属」等）→ 不能拿來當作辨識個人的別名 */
+export const mentionsAgency = (s: string) => AGENCY_RX.some(([, rx]) => rx.test(s))
+
 /**
  * 頻道 → 事務所 index。標題命中數（頻道名稱命中時再加上標題總數）÷ 標題總數 ≥ 30% 才算；
  * 切り抜き頻道一律不算（它們的標題全是別人的事務所名）。對不上的頻道不會出現在 Map 裡

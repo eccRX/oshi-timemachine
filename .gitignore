@@ -9,3 +9,7 @@ dist
 node_modules/.tmp
 .playwright-mcp
 .superpowers
+
+# 使用者的真實 Takeout 資料（只在本機測試用，絕不提交）
+Takeout/
+takeout-*.zip

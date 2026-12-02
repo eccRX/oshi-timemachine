@@ -1,0 +1,115 @@
+[
+ {
+  "header": "YouTube",
+  "title": "Watched 【歌枠】春のうた",
+  "time": "2024-04-01T10:00:00.000Z",
+  "products": [
+   "YouTube"
+  ],
+  "activityControls": [
+   "YouTube watch history"
+  ],
+  "titleUrl": "https://www.youtube.com/watch?v=AAAAAAAAAA4",
+  "subtitles": [
+   {
+    "name": "テスト配信者 / Test Streamer",
+    "url": "https://www.youtube.com/channel/UCxxxxxxxxxxxxxxxxxxxxx1"
+   }
+  ]
+ },
+ {
+  "header": "YouTube",
+  "title": "【ASMR】ささやき を視聴しました",
+  "time": "2024-03-01T10:00:00.000Z",
+  "products": [
+   "YouTube"
+  ],
+  "activityControls": [
+   "YouTube watch history"
+  ],
+  "titleUrl": "https://www.youtube.com/watch?v=AAAAAAAAAA5",
+  "subtitles": [
+   {
+    "name": "テスト配信者 / Test Streamer",
+    "url": "https://www.youtube.com/channel/UCxxxxxxxxxxxxxxxxxxxxx1"
+   }
+  ]
+ },
+ {
+  "header": "YouTube",
+  "title": "Viewed a post that is no longer available",
+  "time": "2024-02-15T00:00:00.000Z",
+  "products": [
+   "YouTube"
+  ],
+  "activityControls": [
+   "YouTube watch history"
+  ]
+ },
+ {
+  "header": "YouTube",
+  "title": "Viewed お知らせ",
+  "time": "2024-02-10T00:00:00.000Z",
+  "products": [
+   "YouTube"
+  ],
+  "activityControls": [
+   "YouTube watch history"
+  ],
+  "titleUrl": "https://www.youtube.com/post/UgkxTESTPOST",
+  "subtitles": [
+   {
+    "name": "テスト配信者 / Test Streamer",
+    "url": "https://www.youtube.com/channel/UCxxxxxxxxxxxxxxxxxxxxx1"
+   }
+  ]
+ },
+ {
+  "header": "YouTube Music",
+  "title": "Watched テスト曲",
+  "time": "2024-02-01T00:00:00.000Z",
+  "products": [
+   "YouTube"
+  ],
+  "activityControls": [
+   "YouTube watch history"
+  ],
+  "titleUrl": "https://music.youtube.com/watch?v=AAAAAAAAAA3",
+  "subtitles": [
+   {
+    "name": "テスト配信者 / Test Streamer",
+    "url": "https://www.youtube.com/channel/UCxxxxxxxxxxxxxxxxxxxxx1"
+   }
+  ]
+ },
+ {
+  "header": "YouTube",
+  "title": "Watched https://www.youtube.com/watch?v=AAAAAAAAAA2",
+  "time": "2024-01-15T00:00:00.000Z",
+  "products": [
+   "YouTube"
+  ],
+  "activityControls": [
+   "YouTube watch history"
+  ],
+  "titleUrl": "https://www.youtube.com/watch?v=AAAAAAAAAA2"
+ },
+ {
+  "header": "YouTube",
+  "title": "Watched 【雑談】おしゃべり",
+  "time": "2024-01-01T00:00:00.000Z",
+  "products": [
+   "YouTube"
+  ],
+  "activityControls": [
+   "YouTube watch history"
+  ],
+  "titleUrl": "https://www.youtube.com/watch?v=AAAAAAAAAA1",
+  "subtitles": [
+   {
+    "name": "テスト配信者 / Test Streamer",
+    "url": "https://www.youtube.com/channel/UCxxxxxxxxxxxxxxxxxxxxx1"
+   }
+  ]
+ }
+]

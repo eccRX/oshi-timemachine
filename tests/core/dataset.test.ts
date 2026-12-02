@@ -1,0 +1,53 @@
+import { describe, expect, it } from 'vitest'
+import { buildDataset } from '../../src/core/dataset'
+import { GENRES } from '../../src/core/classify/genre'
+import type { ParseResult, RawRecord } from '../../src/core/types'
+
+let t = 0
+const rec = (o: Partial<RawRecord>): RawRecord => ({
+  tm: t++,
+  kind: 0,
+  title: 'タイトル',
+  videoId: 'AAAAAAAAAA1',
+  channelName: 'ch',
+  channelId: 'UC0',
+  ...o,
+})
+const pr = (records: RawRecord[]): ParseResult => ({
+  records,
+  dateFormat: 'ja',
+  tzLabel: 'JST',
+  skipped: { noLink: 0 },
+  failed: { count: 0, samples: [] },
+})
+
+describe('buildDataset', () => {
+  it('merges renamed channels by id and keeps the latest name', () => {
+    const ds = buildDataset(pr([rec({ channelId: 'UC1', channelName: '旧名' }), rec({ channelId: 'UC1', channelName: '新名' })]), 'html', 'x')
+    expect(ds.channels).toHaveLength(1)
+    expect(ds.channels[0].name).toBe('新名')
+    expect([...ds.c]).toEqual([0, 0])
+  })
+
+  it('truncates long titles to 90 chars plus an ellipsis', () => {
+    expect(buildDataset(pr([rec({ title: 'あ'.repeat(100) })]), 'html', 'x').videos[0].title).toHaveLength(91)
+  })
+
+  it('keeps the latest non-null title of a video', () => {
+    const ds = buildDataset(pr([rec({ title: '古い' }), rec({ title: '新しい' }), rec({ title: null })]), 'html', 'x')
+    expect(ds.videos).toHaveLength(1)
+    expect(ds.videos[0].title).toBe('新しい')
+  })
+
+  it('encodes posts without a video and records meta', () => {
+    const ds = buildDataset(pr([rec({ kind: 2, videoId: null, title: 'お知らせ' })]), 'json', 'w.json')
+    expect([...ds.v]).toEqual([-1])
+    expect(GENRES[ds.g[0]]).toBe('コミュニティ投稿')
+    expect(ds.meta).toMatchObject({ source: 'json', fileName: 'w.json', tzLabel: 'JST' })
+  })
+
+  it('falls back to the channel name as key when there is no id', () => {
+    const ds = buildDataset(pr([rec({ channelId: null, channelName: 'A' }), rec({ channelId: null, channelName: 'B' })]), 'html', 'x')
+    expect(ds.channels.map((c) => c.name)).toEqual(['A', 'B'])
+  })
+})

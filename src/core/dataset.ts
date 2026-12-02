@@ -1,0 +1,65 @@
+import { classifyAgencies } from './classify/agency'
+import { classifyGenres } from './classify/genre'
+import { titleLang } from './classify/lang'
+import type { ChannelInfo, Dataset, ParseResult, RawRecord, VideoInfo } from './types'
+
+const MAX_TITLE = 90
+const channelKey = (r: RawRecord) => r.channelId ?? r.channelName ?? ''
+
+/** ParseResult → 精簡的平行陣列。records 必須已依 tm 升冪排序 */
+export function buildDataset(r: ParseResult, source: 'html' | 'json', fileName: string): Dataset {
+  const recs = r.records
+  const n = recs.length
+  const tm = new Int32Array(n)
+  const v = new Int32Array(n).fill(-1)
+  const c = new Int32Array(n).fill(-1)
+  const k = new Uint8Array(n)
+  const g = classifyGenres(recs)
+  const agencies = classifyAgencies(recs, channelKey)
+
+  const chIdx = new Map<string, number>()
+  const channels: ChannelInfo[] = []
+  const vIdx = new Map<string, number>()
+  const videos: VideoInfo[] = []
+
+  for (let i = 0; i < n; i++) {
+    const x = recs[i]
+    tm[i] = x.tm
+    k[i] = x.kind
+    if (x.channelName || x.channelId) {
+      const key = channelKey(x)
+      let ci = chIdx.get(key)
+      if (ci === undefined) {
+        chIdx.set(key, (ci = channels.length))
+        channels.push({ name: '', id: x.channelId ?? '', agency: agencies.get(key) ?? -1 })
+      }
+      // 升冪處理，最後寫入的就是最新的名稱（頻道改名時顯示新名）
+      if (x.channelName) channels[ci].name = x.channelName
+      c[i] = ci
+    }
+    if (x.kind !== 2 && x.videoId) {
+      let vi = vIdx.get(x.videoId)
+      if (vi === undefined) {
+        vIdx.set(x.videoId, (vi = videos.length))
+        videos.push({ id: x.videoId, title: null, lang: -1 })
+      }
+      if (x.title) {
+        videos[vi].title = x.title.length > MAX_TITLE ? x.title.slice(0, MAX_TITLE) + '…' : x.title
+        videos[vi].lang = titleLang(x.title)
+      }
+      v[i] = vi
+    }
+  }
+  for (const ch of channels) if (!ch.name) ch.name = ch.id || '（不明）'
+
+  return {
+    tm,
+    v,
+    c,
+    k,
+    g,
+    channels,
+    videos,
+    meta: { source, fileName, dateFormat: r.dateFormat, tzLabel: r.tzLabel, skipped: r.skipped, failed: r.failed },
+  }
+}

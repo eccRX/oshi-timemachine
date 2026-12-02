@@ -35,6 +35,19 @@ describe('parseTakeoutJson', () => {
     expect(r.records[1]).toMatchObject({ videoId: 'AAAAAAAAAA2', channelId: null })
   })
 
+  it('normalizes whitespace in titles and channel names like the HTML parser does', () => {
+    const item = {
+      header: 'YouTube',
+      title: 'Watched 日常系の\n切り抜き ',
+      titleUrl: 'https://www.youtube.com/watch?v=AAAAAAAAAA9',
+      subtitles: [{ name: ' Test Channel ', url: 'https://www.youtube.com/channel/UCxxxxxxxxxxxxxxxxxxxxx9' }],
+      time: '2024-01-01T00:00:00.000Z',
+    }
+    const r = parseTakeoutJson(JSON.stringify([item]), () => 0)
+    expect(r.records[0].title).toBe('日常系の 切り抜き')
+    expect(r.records[0].channelName).toBe('Test Channel')
+  })
+
   it('rejects JSON that is not a Takeout history array', () => {
     expect(() => parseTakeoutJson('{"a":1}', () => 0)).toThrow(expect.objectContaining({ code: 'notTakeout' }))
     expect(() => parseTakeoutJson('[{"a":1}]', () => 0)).toThrow(expect.objectContaining({ code: 'notTakeout' }))

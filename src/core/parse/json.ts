@@ -20,6 +20,9 @@ function kindOf(url: string): Kind | null {
   return null
 }
 
+// 與 HTML 版的 cleanText 一致：換行收成一個空白、去頭尾空白（否則同一個頻道會被當成兩個名字）
+const clean = (s: string) => s.replace(/\s*\n\s*/g, ' ').trim()
+
 function stripVerb(title: string): string {
   for (const rx of VERB_RX) if (rx.test(title)) return title.replace(rx, '').trim()
   return title.trim()
@@ -53,7 +56,7 @@ export function parseTakeoutJson(text: string, tzOffsetMin: (utcMs: number) => n
       noLink++
       continue
     }
-    const t = stripVerb(it.title ?? '')
+    const t = stripVerb(clean(it.title ?? ''))
     const sub = it.subtitles?.[0]
     const chUrl = sub?.url ?? ''
     records.push({
@@ -61,7 +64,7 @@ export function parseTakeoutJson(text: string, tzOffsetMin: (utcMs: number) => n
       kind: kind === 0 && it.header === 'YouTube Music' ? 1 : kind,
       title: !t || t.startsWith('http') ? null : t,
       videoId: kind === 2 ? null : (VID_RX.exec(url)?.[1] ?? null),
-      channelName: chUrl.includes('/channel/') ? (sub?.name ?? null) : null,
+      channelName: chUrl.includes('/channel/') && sub?.name ? clean(sub.name) : null,
       channelId: chUrl.includes('/channel/') ? chUrl.split('/').pop() || null : null,
     })
   }

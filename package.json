@@ -10,7 +10,8 @@
     "typecheck": "vue-tsc -b",
     "preview": "vite preview",
     "lint": "eslint .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "check": "pnpm lint && pnpm typecheck && pnpm test"
   },
   "dependencies": {
     "@fontsource-variable/noto-sans-jp": "^5.3.1",

@@ -1,0 +1,97 @@
+import type { DateFormatId, Kind, ParseResult, RawRecord } from '../types'
+import { detectDateFormat, parseLocalDate } from './dates'
+import { ParseError } from './errors'
+
+// 不用 DOMParser：worker 裡沒有，而且 54MB 的 DOM 會吃掉好幾百 MB 記憶體。
+// 不看動詞（Watched／を視聴しました…會跟著語系變），只看連結結構判斷種類。
+
+const HEADER_RX = /mdl-typography--title">([\s\S]*?)<br>/
+const BODY_RX = /mdl-typography--body-1">([\s\S]*?)<\/div>/
+const LINK_RX = /<a href="([^"]*)">([\s\S]*?)<\/a>/g
+const VID_RX = /[?&]v=([\w-]{11})/
+
+const NAMED: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', emsp: ' ' }
+
+export function decodeEntities(s: string): string {
+  return s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e: string) => {
+    if (e[0] === '#') {
+      const cp = e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10)
+      return Number.isFinite(cp) && cp > 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : m
+    }
+    return NAMED[e.toLowerCase()] ?? m
+  })
+}
+
+const stripTags = (s: string) => decodeEntities(s.replace(/<br>/g, ' ').replace(/<[^>]+>/g, '')).trim()
+const cleanText = (s: string) => decodeEntities(s).replace(/\s*\n\s*/g, ' ').trim()
+
+function kindOf(href: string): Kind | null {
+  if (href.includes('music.youtube.com/watch')) return 1
+  if (href.includes('/watch?v=')) return 0
+  if (href.includes('/post/')) return 2
+  return null
+}
+
+export function parseTakeoutHtml(text: string, onProgress?: (ratio: number) => void): ParseResult {
+  const cells = text.split('<div class="outer-cell')
+  if (cells.length <= 1) throw new ParseError('notTakeout')
+  cells.shift()
+
+  const bodies = cells.map((c) => BODY_RX.exec(c)?.[1] ?? '')
+  let fmt: DateFormatId | null = null
+  for (let i = 0; i < Math.min(bodies.length, 200) && !fmt; i++) fmt = detectDateFormat(bodies[i])
+  if (!fmt) {
+    const samples = bodies.slice(0, 3).map((b) => stripTags(b).slice(-80))
+    throw new ParseError('unknownDateFormat', samples)
+  }
+
+  const records: RawRecord[] = []
+  const tzCount = new Map<string, number>()
+  let noLink = 0
+  const failed = { count: 0, samples: [] as string[] }
+
+  for (let i = 0; i < cells.length; i++) {
+    if (onProgress && i % 2000 === 0) onProgress(i / cells.length)
+    const body = bodies[i]
+    const date = parseLocalDate(body, fmt)
+    if (!date) {
+      failed.count++
+      if (failed.samples.length < 3) failed.samples.push(stripTags(body).slice(0, 120))
+      continue
+    }
+    const links = [...body.matchAll(LINK_RX)]
+    const kind = links.length ? kindOf(links[0][1]) : null
+    if (kind === null) {
+      noLink++
+      continue
+    }
+    const [, href, rawTitle] = links[0]
+    const t = cleanText(rawTitle)
+    let channelName: string | null = null
+    let channelId: string | null = null
+    if (links[1] && links[1][1].includes('/channel/')) {
+      channelId = links[1][1].split('/').pop() || null
+      channelName = cleanText(links[1][2])
+    }
+    // header（YouTube / YouTube Music）只當作補強，主要看連結的網域
+    const header = HEADER_RX.exec(cells[i])?.[1] ?? ''
+    records.push({
+      tm: date.tm,
+      kind: kind === 0 && header === 'YouTube Music' ? 1 : kind,
+      title: t.startsWith('http') ? null : t,
+      videoId: kind === 2 ? null : (VID_RX.exec(href)?.[1] ?? null),
+      channelName,
+      channelId,
+    })
+    tzCount.set(date.tz, (tzCount.get(date.tz) ?? 0) + 1)
+  }
+  onProgress?.(1)
+
+  records.sort((a, b) => a.tm - b.tm)
+  let tzLabel = ''
+  let best = 0
+  tzCount.forEach((n, tz) => {
+    if (n > best) [best, tzLabel] = [n, tz]
+  })
+  return { records, dateFormat: fmt, tzLabel, skipped: { noLink }, failed }
+}

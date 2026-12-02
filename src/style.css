@@ -1,52 +1,55 @@
 @import 'tailwindcss';
-@import '@fontsource/zen-maru-gothic/500.css';
-@import '@fontsource/zen-maru-gothic/700.css';
-@import '@fontsource-variable/noto-sans-jp';
+@import '@fontsource/zen-kaku-gothic-new/400.css';
+@import '@fontsource/zen-kaku-gothic-new/700.css';
+@import '@fontsource/zen-kaku-gothic-new/900.css';
+@import '@fontsource/dotgothic16/400.css';
 
 /*
+  視覺概念「推し活きっぷ」：日本鐵路紙本車票（淡綠底紋、深藍油墨、點陣印字、剪票章）。
   配色規則（dataviz）：
-  - 類別色固定 8 個 slot（--s1..--s8）＋ --other，數值沿用舊站，不要改；顏色跟著實體、不跟著排名 → 一律經由 colorOf()
+  - 類別色固定 8 個 slot（--s1..--s8）＋ --other，數值沿用舊站、不要改；顏色跟著實體 → 一律經由 colorOf()
   - 連續量用 --q0..--q5 單色階，搭配 binner() 的分位數分箱
-  - 背景／表面／文字是「時空チケット」視覺：亮＝紙張色系，暗＝深夜藍
+  - 文字不用系列色
 */
 :root {
   color-scheme: light;
-  --bg: #f4efe6;
-  --surface-1: #fffdf8;
-  --surface-2: #efe8da;
-  --line: #e2d8c5;
-  --text-primary: #1d1b2c;
-  --text-secondary: #5c586e;
-  --text-tertiary: #8a8598;
-  --accent: #5b4bdb;
-  --accent-soft: #e6e1ff;
-  --gold: #c9871f;
+  --bg: #e9f1ec;
+  --surface-1: #fafcfb;
+  --surface-2: #f0f5f2;
+  --line: #c9d8cf;
+  --text-primary: #15233b;
+  --text-secondary: #4c5a70;
+  --text-tertiary: #7a8698;
+  --stamp: #b8185a;
+  --ticket: #dcebe3;
+  --ticket-pattern: #c6dcd0;
+  --stripe: #2a2f38;
   --bar: #257de0;
   --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2; --s8: #ec4647; --other: #b5b3ad;
-  --q0: #ecebe7; --q1: #cce3fd; --q2: #9dc8f7; --q3: #519ced; --q4: #2370cd; --q5: #0e3d7e;
+  --q0: #e4ece7; --q1: #cce3fd; --q2: #9dc8f7; --q3: #519ced; --q4: #2370cd; --q5: #0e3d7e;
 }
 @media (prefers-color-scheme: dark) {
   :root:where(:not([data-theme='light'])) {
     color-scheme: dark;
-    --bg: #0c0f22; --surface-1: #151935; --surface-2: #1d2244; --line: #2b3159;
-    --text-primary: #eef0ff; --text-secondary: #a3a8c9; --text-tertiary: #767ca3;
-    --accent: #a497ff; --accent-soft: #2a2760; --gold: #f2c14e; --bar: #338ced;
+    --bg: #0d1726; --surface-1: #142236; --surface-2: #1a2b42; --line: #283c57;
+    --text-primary: #e8eef6; --text-secondary: #a5b2c6; --text-tertiary: #74839a;
+    --stamp: #ff6fa5; --ticket: #1b3040; --ticket-pattern: #22394b; --stripe: #05080d; --bar: #338ced;
     --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263; --other: #5c5c5c;
-    --q0: #232849; --q1: #0e3d7e; --q2: #1757ac; --q3: #2370cd; --q4: #519ced; --q5: #9dc8f7;
+    --q0: #1c2c41; --q1: #0e3d7e; --q2: #1757ac; --q3: #2370cd; --q4: #519ced; --q5: #9dc8f7;
   }
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #0c0f22; --surface-1: #151935; --surface-2: #1d2244; --line: #2b3159;
-  --text-primary: #eef0ff; --text-secondary: #a3a8c9; --text-tertiary: #767ca3;
-  --accent: #a497ff; --accent-soft: #2a2760; --gold: #f2c14e; --bar: #338ced;
+  --bg: #0d1726; --surface-1: #142236; --surface-2: #1a2b42; --line: #283c57;
+  --text-primary: #e8eef6; --text-secondary: #a5b2c6; --text-tertiary: #74839a;
+  --stamp: #ff6fa5; --ticket: #1b3040; --ticket-pattern: #22394b; --stripe: #05080d; --bar: #338ced;
   --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263; --other: #5c5c5c;
-  --q0: #232849; --q1: #0e3d7e; --q2: #1757ac; --q3: #2370cd; --q4: #519ced; --q5: #9dc8f7;
+  --q0: #1c2c41; --q1: #0e3d7e; --q2: #1757ac; --q3: #2370cd; --q4: #519ced; --q5: #9dc8f7;
 }
 
 @theme {
-  --font-sans: 'Noto Sans JP Variable', 'Hiragino Sans', 'Yu Gothic UI', 'Meiryo', system-ui, sans-serif;
-  --font-display: 'Zen Maru Gothic', 'Noto Sans JP Variable', system-ui, sans-serif;
+  --font-sans: 'Zen Kaku Gothic New', 'Hiragino Sans', 'Yu Gothic UI', 'Meiryo', system-ui, sans-serif;
+  --font-dot: 'DotGothic16', 'Zen Kaku Gothic New', monospace;
 }
 
 html,
@@ -56,11 +59,16 @@ body {
   color: var(--text-primary);
   font-family: var(--font-sans);
   font-size: 15px;
-  line-height: 1.65;
+  line-height: 1.7;
   -webkit-font-smoothing: antialiased;
 }
 a { color: inherit; text-decoration: none; }
 a:hover { text-decoration: underline; text-underline-offset: 3px; }
-button { font: inherit; cursor: pointer; }
+button { font: inherit; cursor: pointer; color: inherit; }
+:focus-visible { outline: 2px solid var(--stamp); outline-offset: 2px; }
 svg text { fill: var(--text-secondary); font-size: 11px; font-family: inherit; }
 .tabnum { font-variant-numeric: tabular-nums; }
+.dot { font-family: var(--font-dot); letter-spacing: 0.02em; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

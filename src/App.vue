@@ -1,3 +1,54 @@
+<script setup lang="ts">
+import { defineAsyncComponent } from 'vue'
+import { useDataset } from './composables/useDataset'
+import { useTheme } from './composables/useTheme'
+import Gate from './components/gate/Gate.vue'
+
+// 結果頁（圖表一大包）等讀完檔案才載入
+const ResultPage = defineAsyncComponent(() => import('./components/result/ResultPage.vue'))
+const { status, dataset, reset } = useDataset()
+const { toggle, isDark } = useTheme()
+</script>
+
 <template>
-  <h1>推し活タイムマシン</h1>
+  <div class="topbar">
+    <span class="logo">推し活タイムマシン</span>
+    <span class="spacer" />
+    <button v-if="dataset" type="button" class="ghost" @click="reset">別のファイルを読む</button>
+    <button type="button" class="ghost" :aria-label="isDark() ? 'ライトテーマにする' : 'ダークテーマにする'" @click="toggle">
+      {{ isDark() ? 'ライト' : 'ダーク' }}
+    </button>
+  </div>
+  <ResultPage v-if="status === 'ready' && dataset" :key="dataset.meta.fileName + dataset.tm.length" :ds="dataset" />
+  <Gate v-else />
 </template>
+
+<style scoped>
+.topbar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 14px 24px 0;
+}
+.logo {
+  font-weight: 900;
+  font-size: 15px;
+}
+.spacer {
+  flex: 1;
+}
+.ghost {
+  border: 1px solid var(--line);
+  background: var(--surface-1);
+  border-radius: 6px;
+  padding: 5px 12px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.ghost:hover {
+  color: var(--text-primary);
+  border-color: var(--text-tertiary);
+}
+</style>

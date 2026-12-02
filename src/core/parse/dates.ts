@@ -1,7 +1,7 @@
 import type { DateFormatId } from '../types'
 
 // Takeout HTML 的日期格式會跟著帳號語系變。空白可能是一般空白、U+00A0 或 U+202F（新版英文匯出）
-const S = String.raw`[\s  ]`
+const S = String.raw`[\s` + String.fromCharCode(0x00a0, 0x202f) + ']'
 const TZ = String.raw`([A-Za-z][\w+:\-]*)`
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 

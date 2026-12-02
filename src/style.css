@@ -1,0 +1,66 @@
+@import 'tailwindcss';
+@import '@fontsource/zen-maru-gothic/500.css';
+@import '@fontsource/zen-maru-gothic/700.css';
+@import '@fontsource-variable/noto-sans-jp';
+
+/*
+  配色規則（dataviz）：
+  - 類別色固定 8 個 slot（--s1..--s8）＋ --other，數值沿用舊站，不要改；顏色跟著實體、不跟著排名 → 一律經由 colorOf()
+  - 連續量用 --q0..--q5 單色階，搭配 binner() 的分位數分箱
+  - 背景／表面／文字是「時空チケット」視覺：亮＝紙張色系，暗＝深夜藍
+*/
+:root {
+  color-scheme: light;
+  --bg: #f4efe6;
+  --surface-1: #fffdf8;
+  --surface-2: #efe8da;
+  --line: #e2d8c5;
+  --text-primary: #1d1b2c;
+  --text-secondary: #5c586e;
+  --text-tertiary: #8a8598;
+  --accent: #5b4bdb;
+  --accent-soft: #e6e1ff;
+  --gold: #c9871f;
+  --bar: #257de0;
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2; --s8: #ec4647; --other: #b5b3ad;
+  --q0: #ecebe7; --q1: #cce3fd; --q2: #9dc8f7; --q3: #519ced; --q4: #2370cd; --q5: #0e3d7e;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme='light'])) {
+    color-scheme: dark;
+    --bg: #0c0f22; --surface-1: #151935; --surface-2: #1d2244; --line: #2b3159;
+    --text-primary: #eef0ff; --text-secondary: #a3a8c9; --text-tertiary: #767ca3;
+    --accent: #a497ff; --accent-soft: #2a2760; --gold: #f2c14e; --bar: #338ced;
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263; --other: #5c5c5c;
+    --q0: #232849; --q1: #0e3d7e; --q2: #1757ac; --q3: #2370cd; --q4: #519ced; --q5: #9dc8f7;
+  }
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0c0f22; --surface-1: #151935; --surface-2: #1d2244; --line: #2b3159;
+  --text-primary: #eef0ff; --text-secondary: #a3a8c9; --text-tertiary: #767ca3;
+  --accent: #a497ff; --accent-soft: #2a2760; --gold: #f2c14e; --bar: #338ced;
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263; --other: #5c5c5c;
+  --q0: #232849; --q1: #0e3d7e; --q2: #1757ac; --q3: #2370cd; --q4: #519ced; --q5: #9dc8f7;
+}
+
+@theme {
+  --font-sans: 'Noto Sans JP Variable', 'Hiragino Sans', 'Yu Gothic UI', 'Meiryo', system-ui, sans-serif;
+  --font-display: 'Zen Maru Gothic', 'Noto Sans JP Variable', system-ui, sans-serif;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 3px; }
+button { font: inherit; cursor: pointer; }
+svg text { fill: var(--text-secondary); font-size: 11px; font-family: inherit; }
+.tabnum { font-variant-numeric: tabular-nums; }

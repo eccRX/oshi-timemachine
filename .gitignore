@@ -17,3 +17,6 @@ takeout-*.zip
 # 開発用の AI アシスタント向けメモと作業記録（ローカルだけに置く）
 CLAUDE.md
 docs/
+
+# 実データのテストの期待値（個人の視聴件数なのでコミットしない）
+tests/real/*.local.json

@@ -7,6 +7,7 @@ import { useResult } from '../../composables/useFilter'
 import { useTheme } from '../../composables/useTheme'
 import { CARD_KINDS, buildCardModel, periodLabel, shareText, type CardKind } from './cards'
 import { drawCard, siteUrl } from './draw'
+import { createLatest } from './latest'
 
 const props = defineProps<{ s: Stats }>()
 const open = defineModel<boolean>({ required: true })
@@ -33,17 +34,30 @@ const intent = computed(() => 'https://x.com/intent/post?text=' + encodeURICompo
 const fileName = computed(() => `oshi-timemachine-${kind.value}.png`)
 const canShareFile = ref(false)
 
-let seq = 0
-async function redraw() {
-  if (!canvas.value || !open.value) return
-  const my = ++seq
-  busy.value = true
-  await drawCard(canvas.value, model.value, theme.value)
-  const b = await new Promise<Blob | null>((r) => canvas.value!.toBlob(r, 'image/png'))
-  if (my !== seq) return
-  blob.value = b
-  busy.value = false
-  canShareFile.value = !!b && !!navigator.canShare?.({ files: [new File([b], fileName.value, { type: 'image/png' })] })
+// 描画は別の canvas に行い、最新のリクエストの分だけプレビューへ写す。
+// 描画中は blob が null なので、保存・共有で前の画像（名前を隠す前など）が出ることはない
+const render = createLatest(
+  async (x: { m: typeof model.value; th: 'light' | 'dark' }) => {
+    const off = document.createElement('canvas')
+    await drawCard(off, x.m, x.th)
+    const b = await new Promise<Blob | null>((r) => off.toBlob(r, 'image/png'))
+    if (!b) throw new Error('toBlob failed')
+    return { off, b }
+  },
+  (st) => {
+    busy.value = st.busy
+    blob.value = st.result?.b ?? null
+    const cv = canvas.value
+    if (st.result && cv) {
+      cv.width = st.result.off.width
+      cv.height = st.result.off.height
+      cv.getContext('2d')!.drawImage(st.result.off, 0, 0)
+    }
+    canShareFile.value = !!blob.value && !!navigator.canShare?.({ files: [new File([blob.value], fileName.value, { type: 'image/png' })] })
+  },
+)
+function redraw() {
+  if (open.value) render({ m: model.value, th: theme.value })
 }
 watch([model, theme, open], redraw, { flush: 'post' })
 
@@ -58,7 +72,7 @@ watch(
 
 let url = ''
 function download() {
-  if (!blob.value) return
+  if (!blob.value || busy.value) return
   URL.revokeObjectURL(url)
   url = URL.createObjectURL(blob.value)
   const a = document.createElement('a')
@@ -67,7 +81,7 @@ function download() {
   a.click()
 }
 async function share() {
-  if (!blob.value) return
+  if (!blob.value || busy.value) return
   try {
     await navigator.share({ files: [new File([blob.value], fileName.value, { type: 'image/png' })], text: text.value })
   } catch {
@@ -110,9 +124,17 @@ onBeforeUnmount(() => URL.revokeObjectURL(url))
       </div>
       <p class="note">動画のタイトルや日時は画像に入りません。日付は月単位までです。</p>
       <div class="act">
-        <button v-if="canShareFile" type="button" class="pri" :disabled="!blob" @click="share">画像を共有する</button>
-        <a :href="intent" target="_blank" rel="noopener" :class="canShareFile ? 'sec' : 'pri'" @click="download">画像を保存して X に投稿</a>
-        <button type="button" class="sec" :disabled="!blob" @click="download">画像を保存</button>
+        <button v-if="canShareFile" type="button" class="pri" :disabled="!blob || busy" @click="share">画像を共有する</button>
+        <a
+          :href="blob && !busy ? intent : undefined"
+          target="_blank"
+          rel="noopener"
+          :class="[canShareFile ? 'sec' : 'pri', { off: !blob || busy }]"
+          :aria-disabled="!blob || busy"
+          @click="download"
+          >画像を保存して X に投稿</a
+        >
+        <button type="button" class="sec" :disabled="!blob || busy" @click="download">画像を保存</button>
       </div>
       <p class="note">X の投稿画面が開いたら、画像はダウンロードされたファイルを投稿に添付してください。</p>
     </div>
@@ -250,6 +272,10 @@ select {
   border: 1px solid var(--line);
   background: var(--surface-2);
   color: var(--text-primary);
+}
+a.off {
+  opacity: 0.5;
+  pointer-events: none;
 }
 button:disabled {
   opacity: 0.5;

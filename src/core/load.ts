@@ -23,6 +23,10 @@ export async function loadFile(file: Blob, fileName: string, onProgress: Progres
     name = hit.name
     text = hit.text
   } else {
+    // 整個讀成文字之前先看開頭：數 GB 的 .tgz や動画を file.text() で読むとタブごと落ちる
+    if (magic[0] === 0x1f && magic[1] === 0x8b) throw new ParseError('gzipArchive')
+    const head = new TextDecoder().decode(await file.slice(0, 4096).arrayBuffer())
+    if (!detectFormat(head)) throw new ParseError('notTakeout')
     text = await file.text()
   }
   onProgress('read', 1)

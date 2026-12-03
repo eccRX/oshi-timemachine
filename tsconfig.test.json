@@ -21,6 +21,7 @@
   "include": [
     "tests/**/*.ts",
     "src/core/**/*.ts",
-    "src/components/share/cards.ts"
+    "src/components/share/cards.ts",
+    "src/components/share/latest.ts"
   ]
 }

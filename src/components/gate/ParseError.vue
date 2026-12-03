@@ -10,6 +10,8 @@ const MESSAGES: Record<LoadError['code'], string> = {
   zipNoHistory:
     'zip の中に watch-history が見つかりませんでした。Takeout で「YouTube と YouTube Music」の「履歴」を含めて書き出してください。',
   zipUnsupported: 'この zip は読めませんでした。展開してから中の watch-history.html を選んでください。',
+  gzipArchive:
+    '.tgz 形式の Takeout は読めません。Takeout の「ファイル形式」で .zip を選んで書き出し直すか、展開して中の watch-history.html を選んでください。',
   empty: '視聴記録が 1 件もありませんでした。',
   internal: '読み込み中に予期しないエラーが起きました：',
 }

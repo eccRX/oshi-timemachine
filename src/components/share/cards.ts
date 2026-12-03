@@ -1,5 +1,7 @@
 // シェアカードのデータモデル（純粋関数）。
-// プライバシーのルール：モデルには動画タイトルを一切入れない。日付は「YYYY年M月」まで、時刻は入れない。hideNames のときはチャンネル名を「チャンネル①」…に置き換える
+// プライバシーのルール：動画タイトルは、自分でチャンネルを選んで作る replays（よく見返した動画）にだけ入れる。ほかのカードには一切入れない。
+// 日付は「YYYY年M月」まで、時刻は入れない。hideNames のときはチャンネル名を「チャンネル①」…に、replays ではタイトルも「動画①」…に置き換える
+// （タイトルからチャンネルが分かってしまうため）
 import type { Stats } from '../../core/stats'
 import type { Ctx } from '../../core/stats/select'
 import { SLOTS, colorOf } from '../../core/stats/select'
@@ -7,13 +9,15 @@ import { channelProfile } from '../../core/stats/profile'
 import { compareChannels } from '../../core/stats/compare'
 import { WD, fmt, hourJP } from '../../core/format'
 
-export type CardKind = 'year' | 'top5' | 'rhythm' | 'encounter' | 'compare' | 'ranking'
+export type CardKind = 'year' | 'top5' | 'rhythm' | 'encounter' | 'compare' | 'ranking' | 'replays'
 
 export interface CardRow {
   label: string
   n: number
   /** CSS 変数名（'--s1' など）。描画時に実際の色コードへ置き換える */
   color: string
+  /** replays：動画のチャンネル名 */
+  sub?: string
 }
 export interface CardFact {
   k: string
@@ -31,7 +35,7 @@ export interface CardModel {
   /** 期間：「2024年1月〜2025年2月」 */
   period: string
   heading: string
-  /** encounter：チャンネル名。ranking：「すぺしゃりて 23 チャンネルの中で」 */
+  /** encounter：チャンネル名。ranking／replays：「すぺしゃりて 23 チャンネルの中で」 */
   subject?: string
   cols?: CardCol[]
   /** 集計の条件（ショート・少ないチャンネルを除いた、選んだチャンネルだけ、など）。全部を数えているときはない */
@@ -49,11 +53,16 @@ export const CARD_KINDS: { kind: CardKind; label: string }[] = [
   { kind: 'encounter', label: '初回視聴の記録' },
   { kind: 'compare', label: 'チャンネル比較' },
   { kind: 'ranking', label: '選んだ中のランキング' },
+  { kind: 'replays', label: 'よく見返した動画' },
 ]
-/** 選ぶチャンネルの数。compare は列の幅（名前が読める幅）で 4 つまで */
+/** 画像に動画タイトルが入るカード */
+export const HAS_TITLES: CardKind[] = ['replays']
+/** 選ぶチャンネルの数。compare は列の幅（名前が読める幅）で 4 つまで。
+ *  replays はチャンネルを色で見分けるので、色の数（8）まで。1 つなら「推しの見返した動画」になる */
 export const PICK_RANGE: Partial<Record<CardKind, { min: number; max: number }>> = {
   compare: { min: 2, max: 4 },
   ranking: { min: 2, max: Infinity },
+  replays: { min: 1, max: 8 },
 }
 export const RANKING_ROWS = 10
 
@@ -175,6 +184,29 @@ export function buildCardModel(
         ],
       }))
       return { ...base, basis: basisOf(ctx, false), heading: 'チャンネル比較', cols }
+    }
+    case 'replays': {
+      // 2 回以上見た動画だけ。削除済み（タイトルなし）は出せないので除く。同数なら最後に見たのが新しい順
+      const chs = opt.channels ?? []
+      const { panels } = compareChannels(ctx, chs)
+      const vids = panels.flatMap((p) =>
+        [...p.vc].filter(([v, n]) => n >= 2 && ctx.ds.videos[v].title).map(([v, n]) => ({ v, n, c: p.c, last: p.vl.get(v)! })),
+      )
+      vids.sort((a, b) => b.n - a.n || b.last - a.last)
+      const shown = vids.slice(0, RANKING_ROWS)
+      const color = pickColors([...new Set(shown.map((x) => x.c))], ctx)
+      return {
+        ...base,
+        basis: basisOf(ctx, false),
+        heading: `よく見返した動画 Top ${shown.length}`,
+        subject: opt.unit ? `${opt.unit} ${chs.length} チャンネルの中で` : chs.length === 1 ? name(chs[0]) : `選んだ ${chs.length} チャンネルの中で`,
+        rows: shown.map((x, k) => ({
+          label: opt.hideNames ? `動画${CIRCLED[k] ?? k + 1}` : ctx.ds.videos[x.v].title!,
+          n: x.n,
+          color: color(x.c),
+          sub: name(x.c),
+        })),
+      }
     }
     case 'ranking': {
       const chs = opt.channels ?? []

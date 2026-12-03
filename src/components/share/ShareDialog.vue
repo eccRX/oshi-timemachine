@@ -13,7 +13,7 @@ import { fmt } from '../../core/format'
 import { useResult } from '../../composables/useFilter'
 import { useTheme } from '../../composables/useTheme'
 import UnitButtons from '../result/UnitButtons.vue'
-import { CARD_KINDS, PICK_RANGE, buildCardModel, periodLabel, shareText, type CardKind } from './cards'
+import { CARD_KINDS, HAS_TITLES, PICK_RANGE, buildCardModel, periodLabel, shareText, type CardKind } from './cards'
 import { drawCard, siteUrl } from './draw'
 import { createLatest } from './latest'
 
@@ -40,6 +40,7 @@ const firstFull = firstUnit && watchedUnits(ds).find((u) => u.name === firstUnit
 const picks = ref<Partial<Record<CardKind, number[]>>>({
   compare: f.sel.length >= 2 ? f.sel.slice(0, 4) : props.s.topCh.slice(0, 3),
   ranking: firstUnit ? [...firstUnit.chs] : f.sel.length >= 2 ? [...f.sel] : props.s.topCh.slice(0, 10),
+  replays: f.sel.length ? f.sel.slice(0, 8) : props.s.topCh.slice(0, 1),
 })
 const cur = computed(() => picks.value[kind.value] ?? [])
 const unit = computed(() => unitFor(cur.value, usable.value))
@@ -63,11 +64,15 @@ function pickUnit(chs: number[], _name: string, n: number) {
   picks.value[kind.value] = [...chs]
   skippedBy.value[kind.value] = n
 }
-// ダイアログは結果ページと一緒に作られるので、開くたびにページで選んでいるチャンネルを比較の初期値にする
+// ダイアログは結果ページと一緒に作られるので、開くたびにページで選んでいるチャンネルを比較・見返した動画の初期値にする
 watch(open, (v) => {
   if (v && f.sel.length >= 2) {
     picks.value.compare = f.sel.slice(0, 4)
     skippedBy.value.compare = 0
+  }
+  if (v && f.sel.length) {
+    picks.value.replays = f.sel.slice(0, 8)
+    skippedBy.value.replays = 0
   }
 })
 
@@ -208,7 +213,7 @@ onBeforeUnmount(() => URL.revokeObjectURL(url))
           </div>
         </div>
         <div class="row">
-          <label><input v-model="hideNames" type="checkbox" /> チャンネル名を隠す</label>
+          <label><input v-model="hideNames" type="checkbox" /> {{ HAS_TITLES.includes(kind) ? 'チャンネル名と動画タイトルを隠す' : 'チャンネル名を隠す' }}</label>
           <span class="th">
             <label><input v-model="theme" type="radio" name="th" value="light" /> ライト</label>
             <label><input v-model="theme" type="radio" name="th" value="dark" /> ダーク</label>
@@ -218,7 +223,8 @@ onBeforeUnmount(() => URL.revokeObjectURL(url))
       <div class="pv" :aria-busy="busy">
         <canvas ref="canvas" role="img" :aria-label="`${model.heading}（${model.period}）のシェア画像のプレビュー`" />
       </div>
-      <p class="note">動画のタイトルや日時は画像に入りません。日付は月単位までです。</p>
+      <p v-if="HAS_TITLES.includes(kind) && !hideNames" class="note">この画像には動画のタイトルが入ります。日時は入りません。</p>
+      <p v-else class="note">動画のタイトルや日時は画像に入りません。日付は月単位までです。</p>
       <div class="act">
         <button v-if="mode === 'share'" type="button" class="pri" :disabled="!blob || busy || !ready" @click="share">画像を共有する</button>
         <button v-else-if="mode === 'copy'" type="button" class="pri" :disabled="!blob || busy || !ready" @click="copyAndOpen">

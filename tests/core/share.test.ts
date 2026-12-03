@@ -158,6 +158,66 @@ describe('buildCardModel: ranking（選んだ中の Top 10）', () => {
   })
 })
 
+describe('buildCardModel: replays（選んだチャンネルのよく見返した動画）', () => {
+  // P の p1 を 5 回・p2 を 3 回・p3 を 1 回、Q の q1 を 4 回、R の r1 を 6 回（R は選ばない）
+  const rs: Spec[] = []
+  const add = (ch: string, v: string, n: number, title: string | undefined = `${v} の歌`) => {
+    for (let i = 0; i < n; i++) rs.push({ at: `2024-05-${String(rs.length + 1).padStart(2, '0')} 21:00`, ch, v, title })
+  }
+  add('P', 'p1', 5)
+  add('P', 'p2', 3)
+  add('P', 'p3', 1)
+  add('Q', 'q1', 4)
+  add('R', 'r1', 6)
+  const dsR = makeDataset(rs)
+  const cR = ctxOf(dsR)
+  const sR = computeAll(cR) as Stats
+  const [P, Q] = ['P', 'Q'].map((n) => chIndex(dsR, n))
+
+  it('lists the chosen channels’ videos watched 2+ times, most first, with the channel', () => {
+    const m = buildCardModel('replays', sR, cR, { hideNames: false, channels: [P, Q] })
+    expect(m.rows.map((r) => [r.label, r.n, r.sub])).toEqual([
+      ['p1 の歌', 5, 'P'],
+      ['q1 の歌', 4, 'Q'],
+      ['p2 の歌', 3, 'P'],
+    ])
+    expect(m.heading).toBe('よく見返した動画 Top 3')
+    expect(m.subject).toBe('選んだ 2 チャンネルの中で')
+    // 同じチャンネルの動画は同じ色、チャンネルが違えば別の色
+    expect(m.rows[0].color).toBe(m.rows[2].color)
+    expect(m.rows[0].color).not.toBe(m.rows[1].color)
+  })
+
+  it('names the channel when only one is chosen', () => {
+    expect(buildCardModel('replays', sR, cR, { hideNames: false, channels: [P] }).subject).toBe('P')
+  })
+
+  it('hides titles as well as channel names when hideNames, since titles give the channel away', () => {
+    const m = buildCardModel('replays', sR, cR, { hideNames: true, channels: [P, Q] })
+    expect(m.rows.map((r) => [r.label, r.sub])).toEqual([
+      ['動画①', 'チャンネル①'],
+      ['動画②', 'チャンネル②'],
+      ['動画③', 'チャンネル①'],
+    ])
+    expect(JSON.stringify(m)).not.toContain('の歌')
+  })
+
+  it('skips videos without a title (deleted) and keeps at most 10 rows', () => {
+    const many: Spec[] = []
+    for (let k = 0; k < 12; k++) for (let i = 0; i < 2; i++) many.push({ at: `2024-06-${String(k + 1).padStart(2, '0')} 1${i}:00`, ch: 'S', v: `s${k}`, title: k === 0 ? null : `s${k}` })
+    const d2 = makeDataset(many)
+    const c2 = ctxOf(d2)
+    const m = buildCardModel('replays', computeAll(c2) as Stats, c2, { hideNames: false, channels: [chIndex(d2, 'S')] })
+    expect(m.rows.length).toBe(10)
+    expect(m.rows.map((r) => r.label)).not.toContain('s0')
+  })
+
+  it('keeps clock times and dates out', () => {
+    const json = JSON.stringify(buildCardModel('replays', sR, cR, { hideNames: false, channels: [P, Q] }))
+    expect(json).not.toMatch(/\d{1,2}:\d{2}/)
+  })
+})
+
 describe('shareText', () => {
   it('builds the neutral X post text', () => {
     expect(shareText('2024年', 'https://example.com/')).toBe('2024年の YouTube 視聴履歴を分析しました #視聴履歴分析 https://example.com/')

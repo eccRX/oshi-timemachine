@@ -35,7 +35,7 @@ export const siteUrl = () => (import.meta.env.VITE_SITE_URL as string | undefine
 
 /** フォントは unicode-range の切片で読み込まれる：描く文字を先にすべて読み込んでおかないと、canvas はシステムの既定フォントで描いてしまう */
 async function loadFonts(m: CardModel) {
-  const text = [SITE, m.heading, m.period, m.subject ?? '', m.basis ?? '', 'ファイルはブラウザの中だけで集計', ...m.facts.flatMap((f) => [f.k, f.v, f.u ?? '']), ...m.rows.map((r) => r.label), ...(m.cols ?? []).flatMap((col) => [col.label, ...col.facts.flatMap((f) => [f.k, f.v, f.u ?? ''])]), WDS.join(''), 'abcdefghijklmnopqrstuvwxyz.-:/', '0123456789,回日時台、〜年月①②③④⑤'].join('')
+  const text = [SITE, m.heading, m.period, m.subject ?? '', m.basis ?? '', 'ファイルはブラウザの中だけで集計', ...m.facts.flatMap((f) => [f.k, f.v, f.u ?? '']), ...m.rows.flatMap((r) => [r.label, r.sub ?? '']), ...(m.cols ?? []).flatMap((col) => [col.label, ...col.facts.flatMap((f) => [f.k, f.v, f.u ?? ''])]), WDS.join(''), 'abcdefghijklmnopqrstuvwxyz.-:/', '0123456789,回日時台、〜年月①②③④⑤'].join('')
   const specs = [sans(400, 20), sans(700, 20), sans(900, 20), dot(20)]
   await Promise.all(specs.map((s) => document.fonts.load(s, text)))
 }
@@ -184,6 +184,42 @@ function ranking(c: CanvasRenderingContext2D, m: CardModel, p: Pal) {
   bars(c, { ...m, rows: m.rows.slice(5) }, p, X0 + w + 56, 232, w, 70, 5, mx)
 }
 
+/** replays：1 行 1 動画。タイトルは長いので段組みにせず、チャンネルは色の印と右寄せの名前で示す */
+function replays(c: CanvasRenderingContext2D, m: CardModel, p: Pal) {
+  c.font = sans(700, 24)
+  text(c, fit(c, m.subject ?? '', 520), X1, 186, sans(700, 24), p.ink2, 'right')
+  if (!m.rows.length) {
+    text(c, '2 回以上見た動画はありません', X0, 300, sans(700, 28), p.ink2)
+    return
+  }
+  // 5 本以下なら行を広く、文字も大きく
+  const roomy = m.rows.length <= 5
+  const rowH = roomy ? 70 : 37.5
+  const px = roomy ? 28 : 22
+  const y0 = roomy ? 262 : 240
+  m.rows.forEach((r, k) => {
+    const y = y0 + k * rowH
+    text(c, String(k + 1), X0 + 24, y, dot(px), p.ink3, 'right')
+    c.fillStyle = p.s[r.color] ?? p.s['--other']
+    c.fillRect(X0 + 40, y - px * 0.72, 8, px * 0.8)
+    // 回数 → チャンネル名 → 残りの幅にタイトル、の順に右から場所を取る
+    c.font = dot(px)
+    const nw = c.measureText(fmt(r.n)).width
+    text(c, fmt(r.n), X1 - px * 0.9, y, dot(px), p.ink, 'right')
+    text(c, '回', X1, y, sans(700, Math.round(px * 0.7)), p.ink2, 'right')
+    const subX = X1 - px * 0.9 - nw - 24
+    let sw = 0
+    if (r.sub) {
+      c.font = sans(400, px - 6)
+      const sub = nameFit(c, r.sub, 240)
+      sw = c.measureText(sub).width
+      text(c, sub, subX, y, sans(400, px - 6), p.ink2, 'right')
+    }
+    c.font = sans(700, px)
+    text(c, fit(c, r.label, subX - sw - 24 - (X0 + 60)), X0 + 60, y, sans(700, px), p.ink)
+  })
+}
+
 function heat(c: CanvasRenderingContext2D, m: CardModel, p: Pal) {
   const h = m.heat ?? []
   const bin = binner(h.flat())
@@ -229,6 +265,9 @@ export async function drawCard(canvas: HTMLCanvasElement, m: CardModel, theme: '
       break
     case 'ranking':
       ranking(c, m, p)
+      break
+    case 'replays':
+      replays(c, m, p)
       break
     case 'encounter':
       text(c, m.subject ?? '', X0, 290, sans(900, 52), p.ink, 'left', X1 - X0)

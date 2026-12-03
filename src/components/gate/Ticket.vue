@@ -34,6 +34,7 @@ function drop(e: DragEvent) {
 
 <template>
   <section
+    id="ticket"
     class="ticket"
     :class="{ over, compact, punched: status === 'ready' }"
     aria-label="履歴ファイルの読み込み"

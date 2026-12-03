@@ -45,14 +45,17 @@ const sharing = ref(false)
         <button type="button" class="share-btn" @click="sharing = true">シェア画像をつくる</button>
       </div>
       <SummaryTiles :s="s" />
-      <FunCards :s="s" />
+      <!-- 並び：だれを見たか → いつ見たか → 何を見たか → 調べるための一覧。
+           推しの順位がいちばん知りたいことなので、総数のすぐ後に置く -->
+      <Rankings :s="s" />
+      <Succession />
+      <!-- 順位を見てから選べるように、ランキングの後 -->
+      <ChannelPicker :s="s" />
+      <Compare v-if="r.f.sel.length" :s="s" />
       <Trends :s="s" />
       <DayMachine :s="s" />
       <Rhythm :s="s" />
-      <ChannelPicker :s="s" />
-      <Compare v-if="r.f.sel.length" :s="s" />
-      <Rankings :s="s" />
-      <Succession />
+      <FunCards :s="s" />
       <ClipGateway />
       <WhatWatched :s="s" />
       <TitleWords :s="s" />

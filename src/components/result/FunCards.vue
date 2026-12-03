@@ -156,9 +156,23 @@ const facts = computed<Fact[]>(() => {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+/* スマホも 2 列。1 列だと 12 枚で 1,500px ほどになり、グラフまで遠い */
 @media (max-width: 560px) {
-  .facts {
-    grid-template-columns: 1fr;
+  .fc {
+    padding: 10px 12px;
+    gap: 2px;
+  }
+  .lab {
+    font-size: 11.5px;
+  }
+  .big {
+    font-size: 18px;
+  }
+  .big.sm {
+    font-size: 15px;
+  }
+  .note {
+    font-size: 12px;
   }
 }
 </style>

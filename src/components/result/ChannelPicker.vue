@@ -117,4 +117,27 @@ input {
   opacity: 0.45;
   cursor: default;
 }
+/* スマホでは長いチャンネル名で 1 行 1 個になりがちなので、2 列にそろえて名前は省略表示 */
+@media (max-width: 560px) {
+  .picker {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .pk {
+    max-width: none;
+    min-width: 0;
+    gap: 5px;
+    padding: 5px 9px 5px 8px;
+    font-size: 12.5px;
+  }
+  .n {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+  }
+  small {
+    font-size: 10.5px;
+  }
+}
 </style>

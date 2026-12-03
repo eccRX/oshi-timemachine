@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, reactive } from 'vue'
 import type { Stats } from '../../core/stats'
 import { AGENCIES } from '../../core/classify/agency'
 import { dJP, esc, fmt, miJP, pct, tJP } from '../../core/format'
@@ -8,6 +8,7 @@ import Card from '../ui/Card.vue'
 import SectionHead from '../ui/SectionHead.vue'
 import HBarList, { type HBarRow } from '../charts/HBarList.vue'
 import Spark from '../charts/Spark.vue'
+import MoreButton from '../ui/MoreButton.vue'
 
 const props = defineProps<{ s: Stats }>()
 const { ds, d, g, f, isAll, yearsLabel, colorOf, chName, chHref, vTitle, vHref } = useResult()
@@ -31,6 +32,12 @@ const fresh = computed<HBarRow[]>(() =>
     tip: `<b>${esc(chName(c))}</b><br>初回 ${tJP(ds.tm[g.value.chRecs[c][0]])}<br>この期間 ${fmt(props.s.cc[c])} 回`,
   })),
 )
+// スマホでは各一覧を先頭の数件だけ見せる（全部並べると、この節だけで 5,000px 近くになる）。
+// 畳むのは CSS（.fold）で 560px 以下のときだけ。PC では fold が付いていても全件見える
+const FOLD = 5
+const open = reactive(new Set<string>())
+const folded = (k: string, len: number, n = FOLD) => !open.has(k) && len > n
+
 const multiYear = computed(() => f.years.size > 1)
 const filtered = computed(() => f.filterOnly && f.sel.length > 0)
 
@@ -57,7 +64,8 @@ const curves = computed(() =>
     <SectionHead id="h-rank" title="チャンネルのランキング" :sub="yearsLabel" />
     <div class="g2">
       <Card title="よく見たチャンネル Top 15">
-        <HBarList :rows="top" />
+        <HBarList :rows="top" :class="{ fold: folded('top', top.length) }" />
+        <MoreButton v-if="folded('top', top.length)" :rest="top.length - FOLD" @click="open.add('top')" />
       </Card>
       <div class="col">
         <Card v-if="multiYear" title="年別 Top 3">
@@ -74,7 +82,10 @@ const curves = computed(() =>
           <p v-if="isAll || !fresh.length" class="empty">
             {{ isAll ? '全期間では、すべてのチャンネルが「初めて見た」扱いになるため表示しません。年を選ぶと表示されます。' : `記録の最初の年（${d.years[0]}年）は、すべてのチャンネルが初めてになるため表示しません。` }}
           </p>
-          <HBarList v-else :rows="fresh" />
+          <template v-else>
+            <HBarList :rows="fresh" :class="{ fold: folded('fresh', fresh.length) }" />
+            <MoreButton v-if="folded('fresh', fresh.length)" :rest="fresh.length - FOLD" @click="open.add('fresh')" />
+          </template>
         </Card>
       </div>
     </div>
@@ -83,46 +94,50 @@ const curves = computed(() =>
       <Card title="100回に達するまでの日数">
         <p class="ins">初回から100回目までにかかった日数（短い順）</p>
         <p v-if="!s.numa.length" class="empty">100回に達したチャンネルはなし</p>
-        <div v-else class="ls">
+        <div v-else class="ls" :class="{ fold: folded('numa', s.numa.length) }">
           <div v-for="o in s.numa" :key="o.c" class="r">
             <span class="a">{{ chName(o.c) }}</span><span class="b dot">{{ fmt(o.days) }} 日</span>
             <span class="c">{{ dJP(o.from) }} 〜 {{ dJP(o.to) }}</span>
           </div>
         </div>
+        <MoreButton v-if="folded('numa', s.numa.length)" :rest="s.numa.length - FOLD" @click="open.add('numa')" />
       </Card>
       <Card title="最近見ていないチャンネル">
         <p class="ins">50回以上見たが、期間の終わり（{{ dJP(s.endD) }}）の60日以上前から見ていない</p>
         <p v-if="!s.gobu.length" class="empty">該当なし</p>
-        <div v-else class="ls">
+        <div v-else class="ls" :class="{ fold: folded('gobu', s.gobu.length) }">
           <div v-for="o in s.gobu" :key="o.c" class="r">
             <span class="a">{{ chName(o.c) }}</span><span class="b dot">{{ fmt(o.gap) }} 日</span>
             <span class="c">{{ fmt(o.n) }} 回。最後は {{ dJP(o.last) }}</span>
           </div>
         </div>
+        <MoreButton v-if="folded('gobu', s.gobu.length)" :rest="s.gobu.length - FOLD" @click="open.add('gobu')" />
       </Card>
       <Card title="毎月見ているチャンネル">
         <p class="ins">記録のある {{ fmt(s.mTot) }} か月のうち、何か月見たか</p>
-        <div class="ls">
+        <div class="ls" :class="{ fold: folded('kaikin', s.kaikin.length) }">
           <div v-for="o in s.kaikin" :key="o.c" class="r">
             <span class="a">{{ chName(o.c) }}</span><span class="b dot">{{ o.m }} / {{ s.mTot }}</span>
             <span class="c">{{ fmt(o.n) }} 回</span>
           </div>
         </div>
+        <MoreButton v-if="folded('kaikin', s.kaikin.length)" :rest="s.kaikin.length - FOLD" @click="open.add('kaikin')" />
       </Card>
     </div>
 
     <Card title="上位 12 チャンネルの月別推移">
-      <div class="sm">
+      <div class="sm" :class="{ fold: folded('curves', curves.length, 4) }">
         <div v-for="x in curves" :key="x.c" class="smc">
           <div class="t">{{ chName(x.c) }}</div>
           <Spark :vals="x.vals" :width="232" :height="40" :color="colorOf(x.c)" />
           <div class="dd"><span>{{ x.from }}</span><span>ピーク {{ x.pk }}</span><span>{{ x.to }}</span></div>
         </div>
       </div>
+      <MoreButton v-if="folded('curves', curves.length, 4)" :rest="curves.length - 4" @click="open.add('curves')" />
     </Card>
 
     <Card title="繰り返し見た動画 Top 10">
-      <ol class="rw">
+      <ol class="rw" :class="{ fold: folded('rw', rewatch.length) }">
         <li v-for="(x, k) in rewatch" :key="x.v">
           <span class="no dot">{{ k + 1 }}</span>
           <span class="tt">
@@ -132,6 +147,7 @@ const curves = computed(() =>
           <span class="x dot">{{ fmt(x.n) }}<small> 回</small></span>
         </li>
       </ol>
+      <MoreButton v-if="folded('rw', rewatch.length)" :rest="rewatch.length - FOLD" @click="open.add('rw')" />
     </Card>
   </section>
 </template>
@@ -286,6 +302,13 @@ section > :first-child {
   .g2,
   .g3 {
     grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 560px) {
+  .fold > :deep(li:nth-child(n + 6)),
+  .ls.fold > .r:nth-child(n + 6),
+  .sm.fold > .smc:nth-child(n + 5) {
+    display: none;
   }
 }
 </style>

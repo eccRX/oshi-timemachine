@@ -274,9 +274,13 @@ function drop(e: DragEvent) {
   .place.dot {
     font-size: 20px;
   }
-  .stamp {
+  /* 手機版的路線是直排，右側中段是空的 */
+  .stamp,
+  .compact .stamp {
     left: auto;
-    right: 18px;
+    right: 22px;
+    top: 64px;
+    bottom: auto;
   }
 }
 </style>

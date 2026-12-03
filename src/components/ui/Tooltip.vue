@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // 全站唯一的 tooltip。內容只來自元素上的 data-tip（由 tipA() 產生、動態文字已 esc()）
 import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { sanitizeTip } from '../../core/format'
 
 const el = ref<HTMLDivElement | null>(null)
 let shown = false
@@ -11,7 +12,7 @@ function hideCross() {
 function show(t: Element, x: number, y: number) {
   const box = el.value
   if (!box) return
-  box.innerHTML = t.getAttribute('data-tip') ?? ''
+  box.innerHTML = sanitizeTip(t.getAttribute('data-tip') ?? '')
   box.style.opacity = '1'
   shown = true
   hideCross()

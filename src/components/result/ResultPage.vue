@@ -1,31 +1,72 @@
 <script setup lang="ts">
-// Task 11 的暫時版：之後由 Task 13／14 換成正式的結果頁
-import Ticket from '../gate/Ticket.vue'
+import { computed } from 'vue'
 import type { Dataset } from '../../core/types'
-import { fmt } from '../../core/format'
+import { useFilter } from '../../composables/useFilter'
+import Ticket from '../gate/Ticket.vue'
+import Tooltip from '../ui/Tooltip.vue'
+import YearRail from './YearRail.vue'
+import SummaryTiles from './SummaryTiles.vue'
+import FunCards from './FunCards.vue'
+import Trends from './Trends.vue'
+import DayMachine from './DayMachine.vue'
+import Rhythm from './Rhythm.vue'
 
 const props = defineProps<{ ds: Dataset }>()
+const r = useFilter(props.ds)
+const s = computed(() => ('empty' in r.stats.value ? null : r.stats.value))
+const filtered = computed(() => r.f.filterOnly && r.f.sel.length > 0)
 </script>
 
 <template>
-  <main class="result">
+  <div class="head">
     <Ticket compact />
-    <p class="meta">
-      {{ fmt(props.ds.tm.length) }} 件（スキップ {{ fmt(props.ds.meta.skipped.noLink) }} 件）／チャンネル
-      {{ fmt(props.ds.channels.length) }}／動画 {{ fmt(props.ds.videos.length) }}／時刻は {{ props.ds.meta.tzLabel }} 基準
+  </div>
+  <YearRail />
+  <main class="result">
+    <p v-if="filtered" class="banner">
+      いまは <b>{{ r.f.sel.map(r.chName).join('、') }}</b> だけで集計しています（{{ r.yearsLabel.value }}）。
     </p>
+    <p v-if="!s" class="empty card">この条件では記録がありません。</p>
+    <template v-else>
+      <SummaryTiles :s="s" />
+      <FunCards :s="s" />
+      <Trends :s="s" />
+      <DayMachine :s="s" />
+      <Rhythm :s="s" />
+    </template>
   </main>
+  <Tooltip />
 </template>
 
 <style scoped>
+.head {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 18px 24px 14px;
+}
 .result {
   max-width: 1080px;
   margin: 0 auto;
-  padding: 24px;
+  padding: 20px 24px 80px;
+  display: grid;
+  gap: 40px;
 }
-.meta {
-  margin-top: 14px;
+.banner {
+  margin: 0;
+  background: var(--surface-2);
+  border-left: 4px solid var(--stamp);
+  padding: 10px 14px;
+  font-size: 13.5px;
   color: var(--text-secondary);
-  font-size: 14px;
+}
+.banner b {
+  color: var(--text-primary);
+}
+@media (max-width: 560px) {
+  .head,
+  .result {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
 }
 </style>

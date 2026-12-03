@@ -6,6 +6,14 @@ export const esc = (s: unknown) =>
 /** 綁到元素上：v-bind="tipA(html)"。Vue 會處理屬性本身的 escape，html 內的動態文字要自己 esc() */
 export const tipA = (html: string) => ({ 'data-tip': html })
 
+/**
+ * Tooltip 的最後一道防線：只留下圖表會用到的標記（b / br / small / 色塊 span），
+ * 其餘任何 `<` `>` 一律變成文字。就算哪個呼叫端忘了 esc()，標題裡的 HTML 也不會被執行
+ */
+const SAFE_TAG = /^<(?:\/?(?:b|small|span)|br)>$|^<span class="sw" style="background:var\(--[a-z0-9-]+\)">$/
+export const sanitizeTip = (html: string) =>
+  html.replace(/<[^<>]*>|[<>]/g, (t) => (SAFE_TAG.test(t) ? t : t.replace(/</g, '&lt;').replace(/>/g, '&gt;')))
+
 export const fmt = (n: number) => Number(n).toLocaleString('ja-JP')
 export const pct = (a: number, b: number) => (b ? (a / b) * 100 : 0)
 

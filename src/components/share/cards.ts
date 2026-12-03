@@ -26,6 +26,8 @@ export interface CardModel {
   heading: string
   /** encounter カードのチャンネル名 */
   subject?: string
+  /** 集計の条件（ショート・少ないチャンネルを除いた、選んだチャンネルだけ、など）。全部を数えているときはない */
+  basis?: string
   facts: CardFact[]
   rows: CardRow[]
   /** heat[曜日 0=月][時 0..23] */
@@ -49,6 +51,16 @@ export function periodLabel(s: Stats): string {
   return a === b ? monthJP(a) : `${monthJP(a)}〜${monthJP(b)}`
 }
 
+/** 数字だけ見た人が「履歴の全部」と受け取らないよう、除いたものと絞り込みを一文にする */
+function basisOf(ctx: Ctx, withFilter: boolean): string | undefined {
+  const { scope } = ctx.g
+  const excl = [!scope.shorts && 'ショート', scope.minViews > 0 && `視聴 ${scope.minViews} 回未満のチャンネル`].filter(Boolean).join('と')
+  const n = withFilter && ctx.f.filterOnly ? ctx.f.sel.length : 0
+  if (n && excl) return `選んだ ${n} チャンネルだけで集計（${excl}は除く）`
+  if (n) return `選んだ ${n} チャンネルだけで集計`
+  return excl ? `${excl}を除いて集計` : undefined
+}
+
 export const shareText = (period: string, url: string) => `${period}の YouTube 視聴履歴を分析しました #視聴履歴分析 ${url}`
 
 export function buildCardModel(
@@ -66,7 +78,7 @@ export function buildCardModel(
   }
   const top = (k: number): CardRow[] =>
     s.topCh.slice(0, k).map((c) => ({ label: name(c), n: s.cc[c], color: colorOf(c, ctx.f, ctx.g) }))
-  const base = { kind, period: periodLabel(s), facts: [] as CardFact[], rows: [] as CardRow[] }
+  const base = { kind, period: periodLabel(s), basis: basisOf(ctx, true), facts: [] as CardFact[], rows: [] as CardRow[] }
 
   switch (kind) {
     case 'year':
@@ -111,7 +123,8 @@ export function buildCardModel(
         : []
       // 初回視聴の記録は全期間で計算しているので、期間も記録全体の範囲を出す
       const all = `${monthJP(d.MI[0])}〜${monthJP(d.MI[d.MI.length - 1])}`
-      return { ...base, period: all, heading: '初回視聴の記録', subject: name(c), facts }
+      // 同じ理由で「選んだチャンネルだけ」の絞り込みも効かない（scope の除外は効く）
+      return { ...base, period: all, basis: basisOf(ctx, false), heading: '初回視聴の記録', subject: name(c), facts }
     }
   }
 }

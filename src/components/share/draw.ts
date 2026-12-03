@@ -35,7 +35,7 @@ export const siteUrl = () => (import.meta.env.VITE_SITE_URL as string | undefine
 
 /** フォントは unicode-range の切片で読み込まれる：描く文字を先にすべて読み込んでおかないと、canvas はシステムの既定フォントで描いてしまう */
 async function loadFonts(m: CardModel) {
-  const text = [SITE, m.heading, m.period, m.subject ?? '', ...m.facts.flatMap((f) => [f.k, f.v, f.u ?? '']), ...m.rows.map((r) => r.label), WDS.join(''), 'abcdefghijklmnopqrstuvwxyz.-:/', '0123456789,回日時台、〜年月①②③④⑤'].join('')
+  const text = [SITE, m.heading, m.period, m.subject ?? '', m.basis ?? '', 'ファイルはブラウザの中だけで集計', ...m.facts.flatMap((f) => [f.k, f.v, f.u ?? '']), ...m.rows.map((r) => r.label), WDS.join(''), 'abcdefghijklmnopqrstuvwxyz.-:/', '0123456789,回日時台、〜年月①②③④⑤'].join('')
   const specs = [sans(400, 20), sans(700, 20), sans(900, 20), dot(20)]
   await Promise.all(specs.map((s) => document.fonts.load(s, text)))
 }
@@ -100,9 +100,19 @@ function frame(c: CanvasRenderingContext2D, m: CardModel, p: Pal, url: string) {
   c.setLineDash([])
   text(c, SITE, X1, 640, sans(900, 20), p.ink, 'right')
   c.font = sans(900, 20)
-  const w = c.measureText(SITE).width
-  if (url) text(c, url.replace(/^https?:\/\//, '').replace(/\/$/, ''), X1 - w - 16, 640, dot(20), p.ink2, 'right')
-  text(c, 'ファイルはブラウザの中だけで集計', X0, 640, sans(400, 17), p.ink3)
+  let w = c.measureText(SITE).width
+  if (url) {
+    const u = url.replace(/^https?:\/\//, '').replace(/\/$/, '')
+    text(c, u, X1 - w - 16, 640, dot(20), p.ink2, 'right')
+    c.font = dot(20)
+    w += 16 + c.measureText(u).width
+  }
+  const max = X1 - X0 - w - 32
+  // 集計の条件があるときは 2 行：数字の読み方に関わるので条件を上に、強めの色で
+  if (m.basis) {
+    text(c, m.basis, X0, 630, sans(700, 17), p.ink2, 'left', max)
+    text(c, 'ファイルはブラウザの中だけで集計', X0, 657, sans(400, 15), p.ink3, 'left', max)
+  } else text(c, 'ファイルはブラウザの中だけで集計', X0, 640, sans(400, 17), p.ink3, 'left', max)
 }
 
 function bars(c: CanvasRenderingContext2D, m: CardModel, p: Pal, x: number, y: number, w: number, rowH: number) {

@@ -1,5 +1,10 @@
 <script setup lang="ts">
-// シェア画像：canvas で描いて、Web Share か「ダウンロード＋X の投稿画面」で共有する
+// シェア画像：canvas で描いて、サーバーを通さずに共有する。
+// X の投稿画面（intent）は URL で画像を渡せないので、端末ごとに次のどれかで画像を持ち込む：
+//   スマホ：Web Share（共有メニューで X を選ぶと画像つきの投稿画面になる）
+//   PC：クリップボードにコピーして X を開く（投稿欄で貼り付け）。PC の Web Share は OS の共有メニューが出るだけで X に届かないので使わない
+//   どちらも使えない：ダウンロードして X を開く
+// 他のサイトのように OG 画像でリンクに画像を付けるには画像をサーバーに置く必要があり、「送信しない」約束と両立しないのでやらない
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import type { Stats } from '../../core/stats'
 import { topK } from '../../core/derive'
@@ -33,6 +38,12 @@ const text = computed(() => shareText(periodLabel(props.s), siteUrl()))
 const intent = computed(() => 'https://x.com/intent/post?text=' + encodeURIComponent(text.value))
 const fileName = computed(() => `oshi-timemachine-${kind.value}.png`)
 const canShareFile = ref(false)
+const coarse = matchMedia('(pointer: coarse)').matches
+const canCopy = typeof ClipboardItem !== 'undefined' && !!navigator.clipboard?.write
+const mode = computed(() => (canShareFile.value && coarse ? 'share' : canCopy ? 'copy' : 'download'))
+/** copy モードの結果。blocked = コピーはできたがポップアップが止められた（リンクを出す） */
+const copied = ref<'idle' | 'done' | 'blocked' | 'failed'>('idle')
+watch(blob, () => (copied.value = 'idle'))
 
 // 描画は別の canvas に行い、最新のリクエストの分だけプレビューへ写す。
 // 描画中は blob が null なので、保存・共有で前の画像（名前を隠す前など）が出ることはない
@@ -88,6 +99,24 @@ async function share() {
     /* ユーザーがキャンセルした */
   }
 }
+function openX() {
+  // noopener を付けると戻り値が常に null になり、ブロックされたか判定できない
+  const w = window.open(intent.value, '_blank')
+  if (w) w.opener = null
+  return !!w
+}
+async function copyAndOpen() {
+  if (!blob.value || busy.value) return
+  try {
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob.value })])
+    copied.value = openX() ? 'done' : 'blocked'
+  } catch {
+    // コピーが拒否された（権限・ブラウザの制限）：保存に切り替える
+    copied.value = 'failed'
+    download()
+    openX()
+  }
+}
 onBeforeUnmount(() => URL.revokeObjectURL(url))
 </script>
 
@@ -124,25 +153,39 @@ onBeforeUnmount(() => URL.revokeObjectURL(url))
       </div>
       <p class="note">動画のタイトルや日時は画像に入りません。日付は月単位までです。</p>
       <div class="act">
-        <button v-if="canShareFile" type="button" class="pri" :disabled="!blob || busy" @click="share">画像を共有する</button>
+        <button v-if="mode === 'share'" type="button" class="pri" :disabled="!blob || busy" @click="share">画像を共有する</button>
+        <button v-else-if="mode === 'copy'" type="button" class="pri" :disabled="!blob || busy" @click="copyAndOpen">
+          画像をコピーして X を開く
+        </button>
         <a
+          v-else
           :href="blob && !busy ? intent : undefined"
           target="_blank"
           rel="noopener"
-          :class="[canShareFile ? 'sec' : 'pri', { off: !blob || busy }]"
+          :class="['pri', { off: !blob || busy }]"
           :aria-disabled="!blob || busy"
           @click="download"
-          >画像を保存して X に投稿</a
+          >画像を保存して X を開く</a
         >
         <button type="button" class="sec" :disabled="!blob || busy" @click="download">画像を保存</button>
       </div>
-      <p class="note">X の投稿画面が開いたら、画像はダウンロードされたファイルを投稿に添付してください。</p>
+      <p class="note" role="status">
+        <template v-if="mode === 'share'">共有先で X を選ぶと、画像つきの投稿画面が開きます。</template>
+        <template v-else-if="copied === 'blocked'">
+          画像をコピーしました。<a :href="intent" target="_blank" rel="noopener">X の投稿画面を開く</a>と、投稿欄で Ctrl+V（Mac は ⌘V）で貼り付けられます。
+        </template>
+        <template v-else-if="copied === 'failed'">コピーできなかったので画像を保存しました。X の投稿画面で、保存した画像を添付してください。</template>
+        <template v-else-if="mode === 'copy'">X の投稿画面が開いたら、投稿欄で Ctrl+V（Mac は ⌘V）を押すと画像を貼り付けられます。</template>
+        <template v-else>X の投稿画面が開いたら、保存した画像を投稿に添付してください。</template>
+      </p>
     </div>
   </dialog>
 </template>
 
 <style scoped>
 .share {
+  /* Tailwind の preflight が全要素の margin を 0 にするため、dialog の既定の中央寄せ（margin: auto）を戻す */
+  margin: auto;
   border: 0;
   padding: 0;
   border-radius: 12px;
@@ -272,6 +315,10 @@ select {
   border: 1px solid var(--line);
   background: var(--surface-2);
   color: var(--text-primary);
+}
+.note a {
+  color: var(--text-primary);
+  font-weight: 700;
 }
 a.off {
   opacity: 0.5;

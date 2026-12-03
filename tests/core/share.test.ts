@@ -67,6 +67,40 @@ describe('buildCardModel', () => {
   })
 })
 
+describe('buildCardModel: 集計の条件（basis）', () => {
+  // 数字だけ見た人が「全部の履歴」と誤解しないよう、除いたものと絞り込みをカードに書く
+  const sB = chIndex(ds, 'B')
+  const sC = chIndex(ds, 'C')
+  const basis = (kind: 'year' | 'encounter', f?: Parameters<typeof ctxOf>[1], scope?: Parameters<typeof ctxOf>[2]) => {
+    const c = ctxOf(ds, f, scope)
+    return buildCardModel(kind, computeAll(c) as Stats, c, { hideNames: false }).basis
+  }
+
+  it('is absent when everything is counted', () => {
+    expect(basis('year')).toBeUndefined()
+    expect(basis('year', undefined, { shorts: true, minViews: 0 })).toBeUndefined()
+  })
+
+  it('names what the scope excludes', () => {
+    expect(basis('year', undefined, { shorts: false, minViews: 10 })).toBe('ショートと視聴 10 回未満のチャンネルを除いて集計')
+    expect(basis('year', undefined, { shorts: true, minViews: 5 })).toBe('視聴 5 回未満のチャンネルを除いて集計')
+    expect(basis('year', undefined, { shorts: false, minViews: 0 })).toBe('ショートを除いて集計')
+  })
+
+  it('says when only the selected channels are counted', () => {
+    const only = { sel: [sB, sC], filterOnly: true }
+    expect(basis('year', only)).toBe('選んだ 2 チャンネルだけで集計')
+    expect(basis('year', only, { shorts: false, minViews: 3 })).toBe('選んだ 2 チャンネルだけで集計（ショートと視聴 3 回未満のチャンネルは除く）')
+    // 選んでいても「選んだチャンネルだけで集計」がオフなら全体の集計
+    expect(basis('year', { sel: [sB], filterOnly: false })).toBeUndefined()
+  })
+
+  it('encounter card ignores the channel filter (its facts are all-time) but keeps the scope', () => {
+    expect(basis('encounter', { sel: [sB, sC], filterOnly: true })).toBeUndefined()
+    expect(basis('encounter', { sel: [sB, sC], filterOnly: true }, { shorts: false, minViews: 0 })).toBe('ショートを除いて集計')
+  })
+})
+
 describe('shareText', () => {
   it('builds the neutral X post text', () => {
     expect(shareText('2024年', 'https://example.com/')).toBe('2024年の YouTube 視聴履歴を分析しました #視聴履歴分析 https://example.com/')

@@ -1,6 +1,6 @@
 import type { RawRecord } from '../types'
 
-// index 順序是 Dataset.g 的一部分（存在 typed array 裡），不能任意調換
+// index の順番は Dataset.g の一部（typed array に保存している）。勝手に並べ替えないこと
 export const GENRES = [
   '音楽',
   '配信・実況',
@@ -16,7 +16,7 @@ export const GENRES = [
 export type Genre = (typeof GENRES)[number]
 const G = (name: Genre) => GENRES.indexOf(name)
 
-// 移植自舊站 build_data.py 的 RULES；拿掉個人化（神椿專用）與事務所名稱（事務所 ≠ 類型）。依序比對，先中先贏
+// 旧サイトの build_data.py の RULES を移植。個人向けの調整（神椿専用）と事務所名（事務所 ≠ ジャンル）は除いた。上から順に照合し、先に一致したものを採用
 const RULES: [number, RegExp][] = [
   [G('ライブカメラ'), /ライブカメラ|LIVE ?CAMERA|live ?cam/i],
   [G('ショート'), /#shorts/i],
@@ -45,7 +45,7 @@ function genreOf(r: RawRecord): number {
 
 const keyOf = (r: RawRecord) => r.channelId ?? r.channelName ?? ''
 
-/** 依標題關鍵字推測類型；「その他」再用頻道內的多數類型補完 */
+/** タイトルのキーワードからジャンルを推定する。「その他」はチャンネル内で最も多いジャンルで補う */
 export function classifyGenres(records: RawRecord[]): Uint8Array {
   const out = new Uint8Array(records.length)
   const perCh = new Map<string, number[]>()

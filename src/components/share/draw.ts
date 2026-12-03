@@ -1,11 +1,11 @@
-// 把 CardModel 畫成 1200×675 的票券風圖片
+// CardModel を 1200×675 の乗車券風の画像に描く
 import { binner, fmt } from '../../core/format'
 import type { CardModel } from './cards'
 
 export const CARD_W = 1200
 export const CARD_H = 675
 
-// Canvas 讀不到 CSS 變數，這裡照抄 style.css 的兩套色票（改色時兩邊要一起改）
+// Canvas からは CSS 変数を読めないので、style.css の 2 種類のパレットをここに写している（色を変えるときは両方直すこと）
 const PALETTE = {
   light: {
     ticket: '#dcebe3', pattern: '#c6dcd0', stripe: '#2a2f38', ink: '#15233b', ink2: '#4c5a70', ink3: '#7a8698',
@@ -33,7 +33,7 @@ const X1 = CARD_W - 64
 
 export const siteUrl = () => (import.meta.env.VITE_SITE_URL as string | undefined) || location.origin + '/'
 
-/** 字型是 unicode-range 切片載入的：先把要畫的字全部載進來，否則 canvas 會用系統預設字型 */
+/** フォントは unicode-range の切片で読み込まれる：描く文字を先にすべて読み込んでおかないと、canvas はシステムの既定フォントで描いてしまう */
 async function loadFonts(m: CardModel) {
   const text = [SITE, m.heading, m.period, m.subject ?? '', ...m.facts.flatMap((f) => [f.k, f.v, f.u ?? '']), ...m.rows.map((r) => r.label), WDS.join(''), 'abcdefghijklmnopqrstuvwxyz.-:/', '0123456789,回日時台、〜年月①②③④⑤'].join('')
   const specs = [sans(400, 20), sans(700, 20), sans(900, 20), dot(20)]
@@ -54,9 +54,9 @@ function text(c: CanvasRenderingContext2D, s: string, x: number, y: number, font
   c.fillText(max ? fit(c, s, max) : s, x, y)
 }
 
-/** 數字＋單位（單位用小一號） */
+/** 数値＋単位（単位はひと回り小さく） */
 function valueWithUnit(c: CanvasRenderingContext2D, v: string, u: string | undefined, x: number, y: number, px0: number, p: Pal, max: number) {
-  // 放不下時先縮小字級（最小到 6 成），還是放不下才截斷
+  // 収まらないときはまず文字を縮め（最小 6 割まで）、それでも収まらなければ切り詰める
   let px = px0
   c.font = dot(px)
   while (px > px0 * 0.6 && c.measureText(v).width > max) c.font = dot((px -= 2))
@@ -72,7 +72,7 @@ function valueWithUnit(c: CanvasRenderingContext2D, v: string, u: string | undef
 function frame(c: CanvasRenderingContext2D, m: CardModel, p: Pal, url: string) {
   c.fillStyle = p.ticket
   c.fillRect(0, 0, CARD_W, CARD_H)
-  // 車票的斜紋底
+  // 乗車券の斜線の地紋
   c.strokeStyle = p.pattern
   c.lineWidth = 2
   for (let x = -CARD_H; x < CARD_W; x += 14) {
@@ -81,15 +81,15 @@ function frame(c: CanvasRenderingContext2D, m: CardModel, p: Pal, url: string) {
     c.lineTo(x + CARD_H, 0)
     c.stroke()
   }
-  // 上方黑帶
+  // 上部の黒い帯
   c.fillStyle = p.stripe
   c.fillRect(0, 0, CARD_W, 64)
   text(c, SITE, X0, 43, dot(28), '#ffffff')
   text(c, 'YouTube 視聴履歴', X1, 41, sans(700, 18), '#c9d3df', 'right')
-  // 標題與期間
+  // 見出しと期間
   text(c, m.heading, X0, 140, sans(900, 46), p.ink, 'left', 760)
   text(c, m.period, X0, 186, dot(28), p.ink2)
-  // 下緣的切り取り線
+  // 下端の切り取り線
   c.strokeStyle = p.line
   c.setLineDash([10, 8])
   c.lineWidth = 2
@@ -146,7 +146,7 @@ function heat(c: CanvasRenderingContext2D, m: CardModel, p: Pal) {
     })
   })
   for (const hr of [0, 6, 12, 18, 23]) text(c, `${hr}時`, x + hr * cw + cw / 2, y + 7 * ch + 26, dot(18), p.ink3, 'center')
-  // 右上：補充說明
+  // 右上：補足
   m.facts.forEach((f, k) => text(c, `${f.k}：${f.v}`, X1, 140 + k * 40, sans(700, 22), p.ink2, 'right'))
 }
 

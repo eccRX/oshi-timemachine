@@ -1,7 +1,7 @@
 import { GENRES } from './classify/genre'
 import type { Dataset } from './types'
 
-/** 由 tm 衍生的日曆欄位。MI = 年*12+月(0 起算)；DI = 距 1970-01-01 的日數；WD 0 = 月曜 */
+/** tm から求めるカレンダー項目。MI = 年*12+月（0 始まり）、DI = 1970-01-01 からの日数、WD 0 = 月曜 */
 export interface Derived {
   Y: Int16Array
   MI: Int32Array
@@ -13,13 +13,13 @@ export interface Derived {
   maxDI: number
 }
 
-/** 全期間的頻道索引（只算影片＋Music，不含社群貼文） */
+/** 全期間のチャンネル別インデックス（動画＋Music のみ。コミュニティ投稿は含まない） */
 export interface GlobalIndex {
   chRecs: Int32Array[]
   chTotal: Int32Array
   chFirstYear: Int16Array
   chMainGenre: Uint8Array
-  /** 全期間前 8 名頻道 —— 沒選頻道時 colorOf() 用它分配顏色 */
+  /** 全期間の上位 8 チャンネル —— チャンネル未選択のとき colorOf() がこれで色を割り当てる */
   gtop: number[]
 }
 
@@ -48,7 +48,7 @@ export function derive(ds: Dataset): Derived {
     MI[i] = y * 12 + m
     DI[i] = day
     HR[i] = Math.floor((t - day * 1440) / 60)
-    WD[i] = (((day + 3) % 7) + 7) % 7 // 1970-01-01 是星期四
+    WD[i] = (((day + 3) % 7) + 7) % 7 // 1970-01-01 は木曜日
   }
   return { Y, MI, DI, HR, WD, years: [...new Set(Y)].sort((a, b) => a - b), minDI: n ? DI[0] : 0, maxDI: n ? DI[n - 1] : 0 }
 }

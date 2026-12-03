@@ -9,7 +9,7 @@ interface JsonItem {
   time?: string
 }
 
-// JSON 的 title 會帶動詞，位置和寫法跟著語系變：英文在前、日文在後
+// JSON の title には動詞が付き、位置と書き方は言語で変わる：英語は前、日本語は後ろ
 const VERB_RX = [/^(?:Watched|Viewed)\s+/, /\s*を(?:視聴|表示)しました$/, /^(?:已觀看|已查看|觀看了|观看了|已观看)\s*/]
 const VID_RX = /[?&]v=([\w-]{11})/
 
@@ -20,7 +20,7 @@ function kindOf(url: string): Kind | null {
   return null
 }
 
-// 與 HTML 版的 cleanText 一致：換行收成一個空白、去頭尾空白（否則同一個頻道會被當成兩個名字）
+// HTML 版の cleanText と揃える：改行は空白 1 つにまとめ、前後の空白を除く（揃えないと同じチャンネルが別の名前として扱われる）
 const clean = (s: string) => s.replace(/\s*\n\s*/g, ' ').trim()
 
 function stripVerb(title: string): string {
@@ -28,7 +28,7 @@ function stripVerb(title: string): string {
   return title.trim()
 }
 
-/** tzOffsetMin：回傳「當地時間 − UTC」的分鐘數；每筆用自己時間點的偏移（夏令時間） */
+/** tzOffsetMin：「現地時刻 − UTC」の分数を返す。夏時間に対応するため、1 件ごとにその時点のオフセットを使う */
 export function parseTakeoutJson(text: string, tzOffsetMin: (utcMs: number) => number): ParseResult {
   let data: unknown
   try {
@@ -73,7 +73,7 @@ export function parseTakeoutJson(text: string, tzOffsetMin: (utcMs: number) => n
   try {
     tzLabel = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
   } catch {
-    /* 取不到就維持 UTC */
+    /* 取得できなければ UTC のまま */
   }
   return { records, dateFormat: 'iso', tzLabel, skipped: { noLink }, failed }
 }

@@ -1,6 +1,6 @@
 import { ref } from 'vue'
 
-// 主題設定是唯一會存進 localStorage 的東西（不是使用者的觀看資料）
+// localStorage に保存するのはテーマ設定だけ（視聴データではない）
 const KEY = 'oshi-tm:theme'
 type Theme = 'light' | 'dark' | 'system'
 
@@ -29,7 +29,7 @@ export function useTheme() {
     try {
       localStorage.setItem(KEY, theme.value)
     } catch {
-      /* 無痕模式等：只在這次有效 */
+      /* シークレットモードなど：今回だけ有効 */
     }
     apply()
   }

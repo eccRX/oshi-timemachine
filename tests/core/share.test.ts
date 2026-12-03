@@ -3,7 +3,7 @@ import { computeAll, type Stats } from '../../src/core/stats'
 import { buildCardModel, shareText } from '../../src/components/share/cards'
 import { chIndex, ctxOf, makeDataset, type Spec } from '../helpers/makeDataset'
 
-// 6 個頻道、跨兩年，讓 Top5 排得出來
+// チャンネル 6 つ・2 年にまたがるデータで、Top5 の順位が決まるようにする
 const specs: Spec[] = []
 const plan: [string, number][] = [['A', 14], ['B', 11], ['C', 8], ['D', 6], ['E', 4], ['F', 2]]
 plan.forEach(([ch, n], k) => {

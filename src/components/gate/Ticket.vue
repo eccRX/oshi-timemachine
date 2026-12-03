@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// 票券造型的上傳區：首頁的上傳區，讀完之後印上日期並蓋剪票章（全站唯一的編排動畫）
+// 乗車券の形をした読み込み欄。読み終えると日付を印字して改札印を押す（サイトで唯一の演出アニメーション）
 import { computed, ref } from 'vue'
 import { useDataset } from '../../composables/useDataset'
 import { dJP, fmt } from '../../core/format'
@@ -97,7 +97,7 @@ function drop(e: DragEvent) {
     repeating-linear-gradient(45deg, var(--ticket-pattern) 0 1px, transparent 1px 8px),
     repeating-linear-gradient(-45deg, var(--ticket-pattern) 0 1px, transparent 1px 8px),
     var(--ticket);
-  /* 左右的剪票缺口 */
+  /* 左右の切り欠き */
   -webkit-mask: radial-gradient(circle 11px at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat,
     radial-gradient(circle 11px at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat;
   mask: radial-gradient(circle 11px at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat,
@@ -275,7 +275,7 @@ function drop(e: DragEvent) {
   .place.dot {
     font-size: 20px;
   }
-  /* 手機版的路線是直排，右側中段是空的 */
+  /* スマホでは路線が縦並びになり、右側の中段が空く */
   .stamp,
   .compact .stamp {
     left: auto;

@@ -85,7 +85,7 @@ async function share() {
   try {
     await navigator.share({ files: [new File([blob.value], fileName.value, { type: 'image/png' })], text: text.value })
   } catch {
-    /* 使用者取消 */
+    /* ユーザーがキャンセルした */
   }
 }
 onBeforeUnmount(() => URL.revokeObjectURL(url))

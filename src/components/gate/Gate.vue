@@ -30,7 +30,7 @@ h1 {
   font-weight: 900;
   letter-spacing: 0.01em;
 }
-/* 日文標題只在詞組之間換行 */
+/* 日本語の見出しは文節の区切りでだけ改行する */
 h1 span {
   display: inline-block;
 }

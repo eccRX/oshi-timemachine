@@ -1,4 +1,4 @@
-/** 從檔案開頭（約 4KB）判斷是 Takeout 的 HTML 還是 JSON；都不是時回傳 null */
+/** ファイルの先頭（約 4KB）から、Takeout の HTML か JSON かを判定する。どちらでもなければ null */
 export function detectFormat(head: string): 'html' | 'json' | null {
   const s = head.replace(/^\uFEFF/, '').trimStart()
   if (s.startsWith('[')) return 'json'

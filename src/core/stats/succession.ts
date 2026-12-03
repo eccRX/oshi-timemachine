@@ -1,18 +1,18 @@
 import type { Ctx } from './select'
 
-/** 推しの在位期間。from / to 是期間 index：quarter = 年*4+季(0 起算)，month = MI */
+/** 推しの在位期間。from / to は期間の index：quarter = 年*4+四半期（0 始まり）、month = MI */
 export interface Reign {
   from: number
   to: number
   c: number
   n: number
-  /** 在位期間內這個頻道的次數 ÷ 那段期間的總次數 */
+  /** 在位期間中のこのチャンネルの回数 ÷ その期間の総回数 */
   share: number
 }
 
 const MIN_TOTAL = 10
 
-/** 期間ごとの 1 位：每個期間的第 1 名；相鄰期間同一人就合併成一段在位 */
+/** 期間ごとの 1 位：各期間の 1 位を求め、隣り合う期間が同じチャンネルなら 1 つの在位期間にまとめる */
 export function succession(ctx: Ctx, unit: 'quarter' | 'month'): Reign[] {
   const { ds, d, W } = ctx
   const per = new Map<number, { tot: number; ch: Map<number, number> }>()

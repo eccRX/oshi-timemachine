@@ -1,6 +1,6 @@
 import type { RawRecord } from '../types'
 
-// index 順序是 ChannelInfo.agency 的一部分；新增事務所請加在最後
+// index の順番は ChannelInfo.agency の一部。事務所を追加するときは末尾に足すこと
 export const AGENCIES = [
   'ホロライブ',
   'にじさんじ',
@@ -32,12 +32,12 @@ const AGENCY_RX: [number, RegExp][] = [
 ]
 const CLIP_CH = /切り抜き|切抜|烤肉|熟肉|翻訳|精華|まとめ/
 
-/** 字串裡含有事務所名稱（「にじさんじ所属」等）→ 不能拿來當作辨識個人的別名 */
+/** 事務所名を含む文字列（「にじさんじ所属」など）→ 個人を見分ける別名には使えない */
 export const mentionsAgency = (s: string) => AGENCY_RX.some(([, rx]) => rx.test(s))
 
 /**
- * 頻道 → 事務所 index。標題命中數（頻道名稱命中時再加上標題總數）÷ 標題總數 ≥ 30% 才算；
- * 切り抜き頻道一律不算（它們的標題全是別人的事務所名）。對不上的頻道不會出現在 Map 裡
+ * チャンネル → 事務所 index。タイトルの一致数（チャンネル名が一致した場合はタイトル総数を加算）÷ タイトル総数 ≥ 30% のときだけ採用する。
+ * 切り抜きチャンネルは対象外（タイトルが他人の事務所名だらけのため）。該当しないチャンネルは Map に入らない
  */
 export function classifyAgencies(records: RawRecord[], channelKey: (r: RawRecord) => string): Map<string, number> {
   const titles = new Map<string, { name: string; ts: string[] }>()

@@ -1,9 +1,9 @@
 <script setup lang="ts">
 /*
-  匯出教學：一步一站的路線圖（跟上面車票的「発／着」同一套語言），等待郵件那段畫成虛線。
-  截圖：放 src/assets/guide/step-<n>.(png|jpg|jpeg|webp)，手機版可另放 step-<n>-sp.*（寬 600px 以下改用）。
-  build 時由 import.meta.glob 收進來，不用改程式；沒有圖的步驟在 dev 顯示預留框（含應放的檔名），正式站不顯示。
-  按鈕名稱照 Google 日文介面與官方說明（support.google.com/accounts/answer/3024190?hl=ja），介面改版時要重查。
+  書き出しガイド：1 ステップを 1 駅にした路線図（上の乗車券の「発／着」と同じ表現）。メール待ちの区間は点線で描く。
+  スクリーンショット：src/assets/guide/step-<n>.(png|jpg|jpeg|webp) に置く。スマホ用は step-<n>-sp.* を別に置ける（幅 600px 以下で使用）。
+  build 時に import.meta.glob が取り込むので、コードの変更は不要。画像がないステップは dev では置き場所（入れるべきファイル名つき）を表示し、本番では何も出さない。
+  ボタン名は Google の日本語 UI と公式ヘルプ（support.google.com/accounts/answer/3024190?hl=ja）に合わせている。UI が変わったら確認し直すこと。
 */
 const files = import.meta.glob<string>('../../assets/guide/step-*.{png,jpg,jpeg,webp}', {
   eager: true,
@@ -18,10 +18,10 @@ interface Step {
   /** 「」で囲んだ部分は画面上のボタン名として太字にする */
   body: string
   note?: string
-  /** 截圖的替代文字；沒有就是不放圖的步驟 */
+  /** スクリーンショットの代替テキスト。ないステップには画像を置かない */
   shot?: string
   link?: { href: string; text: string }
-  /** 這一站之後是等待時間：路線畫成虛線 */
+  /** この駅のあとは待ち時間：路線を点線にする */
   wait?: string
 }
 

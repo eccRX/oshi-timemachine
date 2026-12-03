@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// この日の視聴：日曆熱圖＋那一天的時間軸
+// この日の視聴：カレンダーのヒートマップと、その日のタイムライン
 import { computed, ref } from 'vue'
 import type { Stats } from '../../core/stats'
 import { dayView } from '../../core/stats/dayView'
@@ -125,7 +125,7 @@ h3 {
   padding: 0 0 0 14px;
   max-height: 480px;
   overflow-y: auto;
-  /* 時間軸的線畫在 padding 裡：捲動容器會裁掉 border 外側的圓點 */
+  /* タイムラインの線は padding の中に描く：スクロールコンテナは border の外側の丸を切り落とすため */
   background: linear-gradient(var(--line), var(--line)) 6px 0 / 3px 100% no-repeat;
 }
 li {

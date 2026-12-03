@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// 日文 IME：不用 v-model（未確定的字會被吞掉），改用 :value + @input
+// 日本語 IME 対策：v-model だと未確定の文字が消えるので、:value + @input を使う
 defineProps<{ modelValue: string; placeholder?: string; label: string }>()
 const emit = defineEmits<{ 'update:modelValue': [v: string] }>()
 </script>

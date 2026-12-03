@@ -7,7 +7,7 @@ import type { ChannelInfo, Dataset, ParseResult, RawRecord, VideoInfo } from './
 const MAX_TITLE = 100
 const channelKey = (r: RawRecord) => r.channelId ?? r.channelName ?? ''
 
-/** ParseResult → 精簡的平行陣列。records 必須已依 tm 升冪排序 */
+/** ParseResult → コンパクトな並列配列。records は tm の昇順に並んでいること */
 export function buildDataset(r: ParseResult, source: 'html' | 'json', fileName: string): Dataset {
   const recs = r.records
   const n = recs.length
@@ -34,7 +34,7 @@ export function buildDataset(r: ParseResult, source: 'html' | 'json', fileName: 
         chIdx.set(key, (ci = channels.length))
         channels.push({ name: '', id: x.channelId ?? '', agency: agencies.get(key) ?? -1 })
       }
-      // 升冪處理，最後寫入的就是最新的名稱（頻道改名時顯示新名）
+      // 昇順に処理するので、最後に書き込んだものが最新の名前になる（チャンネルが改名していれば新しい名前を表示）
       if (x.channelName) channels[ci].name = x.channelName
       c[i] = ci
     }

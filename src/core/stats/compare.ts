@@ -9,19 +9,19 @@ export interface ComparePanel {
   days: number
   videos: number
   vc: Map<number, number>
-  /** 影片 → 第一次／最後一次觀看的記錄 index */
+  /** 動画 → 最初／最後に見た記録の index */
   vf: Map<number, number>
   vl: Map<number, number>
   night: number
   tv: number
   tn: number
-  /** 最長空白天數 */
+  /** 最長の空白日数 */
   gap: number
   pkM: number
   pkN: number
 }
 
-/** 比較區：只看所選年份（不受 filterOnly 影響），totalW = 所選年份全部的影片＋Music 數 */
+/** 比較欄：選んだ年だけを見る（filterOnly の影響は受けない）。totalW = 選んだ年の動画＋Music の総数 */
 export function compareChannels(ctx: Ctx, sel: number[]): { panels: ComparePanel[]; totalW: number } {
   const { ds, d, g, f } = ctx
   const panels = sel.map((c) => {

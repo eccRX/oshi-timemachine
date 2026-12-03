@@ -1,5 +1,5 @@
-// 分享卡片的資料模型（純函式）。
-// 隱私規則：模型裡不放任何影片標題；日期只到「YYYY年M月」；不放時刻；hideNames 時頻道名換成「チャンネル①」…
+// シェアカードのデータモデル（純粋関数）。
+// プライバシーのルール：モデルには動画タイトルを一切入れない。日付は「YYYY年M月」まで、時刻は入れない。hideNames のときはチャンネル名を「チャンネル①」…に置き換える
 import type { Stats } from '../../core/stats'
 import type { Ctx } from '../../core/stats/select'
 import { colorOf } from '../../core/stats/select'
@@ -11,7 +11,7 @@ export type CardKind = 'year' | 'top5' | 'rhythm' | 'encounter'
 export interface CardRow {
   label: string
   n: number
-  /** CSS 變數名（'--s1' 等），畫的時候換成實際色碼 */
+  /** CSS 変数名（'--s1' など）。描画時に実際の色コードへ置き換える */
   color: string
 }
 export interface CardFact {
@@ -24,7 +24,7 @@ export interface CardModel {
   /** 期間：「2024年1月〜2025年2月」 */
   period: string
   heading: string
-  /** encounter 卡片的頻道名 */
+  /** encounter カードのチャンネル名 */
   subject?: string
   facts: CardFact[]
   rows: CardRow[]
@@ -57,7 +57,7 @@ export function buildCardModel(
   ctx: Ctx,
   opt: { hideNames: boolean; channel?: number },
 ): CardModel {
-  // 同一張卡片裡，同一個頻道永遠拿同一個代號
+  // 1 枚のカードの中では、同じチャンネルには常に同じ記号を割り当てる
   const alias = new Map<number, string>()
   const name = (c: number) => {
     if (!opt.hideNames) return c >= 0 ? ctx.ds.channels[c].name : '（チャンネル不明）'

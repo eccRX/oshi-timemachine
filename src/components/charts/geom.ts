@@ -1,4 +1,4 @@
-// 圖表共用的幾何小工具（照舊站的 roundTop / axisY）
+// グラフ共通の小さな幾何ユーティリティ（旧サイトの roundTop / axisY を踏襲）
 import { niceStep } from '../../core/format'
 
 export function roundTop(x: number, y: number, w: number, h: number, r: number): string {
@@ -7,7 +7,7 @@ export function roundTop(x: number, y: number, w: number, h: number, r: number):
   return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`
 }
 
-/** Y 軸刻度：回傳 [值, y 座標] 與最上方的值 */
+/** Y 軸の目盛り：[値, y 座標] の配列と、いちばん上の値を返す */
 export function yAxis(max: number, top: number, ih: number) {
   const step = niceStep(Math.max(max, 1e-9) / 4)
   const hi = Math.max(step, Math.ceil(max / step) * step)

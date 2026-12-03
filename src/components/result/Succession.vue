@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// 期間ごとの 1 位：每個期間第 1 名的頻道排成一條橫向色帶，換人的地方就是交代點
+// 期間ごとの 1 位：各期間の 1 位のチャンネルを横一列の色帯に並べ、色が変わるところが入れ替わり
 import { computed, ref } from 'vue'
 import { succession } from '../../core/stats/succession'
 import { esc, fmt, miJP, tipA } from '../../core/format'
@@ -102,7 +102,7 @@ const view = computed(() => {
   top: 0;
   bottom: 0;
 }
-/* 交代點：左側一條細縫 */
+/* 入れ替わり：左側に細い切れ目 */
 .sg.change {
   border-left: 2px solid var(--surface-1);
 }

@@ -20,7 +20,7 @@ function lowerBound(a: Int32Array, x: number): number {
   return lo
 }
 
-/** 前一年的同月同日（2/29 → 2/28） */
+/** 前年の同じ月日（2/29 → 2/28） */
 function sameDayLastYear(di: number): number {
   const d = new Date(di * 86400000)
   const y = d.getUTCFullYear() - 1
@@ -30,8 +30,8 @@ function sameDayLastYear(di: number): number {
 }
 
 /**
- * この日の視聴：那一天的所有記錄（含社群貼文）。
- * 不受年份篩選影響（「1年前の今日」可能落在沒選的年份），但遵守「選んだチャンネルだけ」
+ * この日の視聴：その日のすべての記録（コミュニティ投稿を含む）。
+ * 年の絞り込みは無視する（「1年前の今日」が選んでいない年になることがある）が、「選んだチャンネルだけ」には従う
  */
 export function dayView(ctx: Ctx, di: number): { di: number; items: DayItem[]; yearAgo: number | null } {
   const { ds, d, f } = ctx

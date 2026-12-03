@@ -4,7 +4,7 @@ import { useDataset } from './composables/useDataset'
 import { useTheme } from './composables/useTheme'
 import Gate from './components/gate/Gate.vue'
 
-// 結果頁（圖表一大包）等讀完檔案才載入
+// 結果ページ（グラフ一式で大きい）はファイルを読み終えてから読み込む
 const ResultPage = defineAsyncComponent(() => import('./components/result/ResultPage.vue'))
 const { status, dataset, reset } = useDataset()
 const { toggle, isDark } = useTheme()

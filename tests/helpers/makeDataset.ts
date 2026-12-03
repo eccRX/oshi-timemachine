@@ -4,7 +4,7 @@ import { makeCtx, type FilterState } from '../../src/core/stats/select'
 import type { Dataset, Kind, RawRecord } from '../../src/core/types'
 
 export interface Spec {
-  /** 'YYYY-MM-DD HH:MM'（當地時間） */
+  /** 'YYYY-MM-DD HH:MM'（現地時刻） */
   at: string
   ch?: string
   v?: string

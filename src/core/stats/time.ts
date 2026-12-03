@@ -10,7 +10,7 @@ export interface Top {
 }
 
 export interface TimeStats {
-  /** 所選年份、且在資料範圍內的月份（MI） */
+  /** 選んだ年のうち、データの範囲内にある月（MI） */
   months: number[]
   hours: number[]
   weekday: number[]

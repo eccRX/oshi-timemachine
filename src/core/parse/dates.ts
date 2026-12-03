@@ -1,6 +1,6 @@
 import type { DateFormatId } from '../types'
 
-// Takeout HTML 的日期格式會跟著帳號語系變。空白可能是一般空白、U+00A0 或 U+202F（新版英文匯出）
+// Takeout HTML の日付形式はアカウントの言語設定で変わる。空白は通常の空白、U+00A0、U+202F（新しい英語版の書き出し）のいずれか
 const S = String.raw`[\s` + String.fromCharCode(0x00a0, 0x202f) + ']'
 const TZ = String.raw`([A-Za-z][\w+:\-]*)`
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
@@ -16,7 +16,7 @@ const RX: Record<Exclude<DateFormatId, 'iso'>, RegExp> = {
 }
 const ORDER: Exclude<DateFormatId, 'iso'>[] = ['zh-TW', 'ja', 'en']
 
-/** 在字串中找出第一個認得的日期格式；都不認得時回傳 null */
+/** 文字列の中から、最初に見つかった既知の日付形式を返す。どれにも当てはまらなければ null */
 export function detectDateFormat(s: string): DateFormatId | null {
   for (const id of ORDER) if (RX[id].test(s)) return id
   return null
@@ -24,7 +24,7 @@ export function detectDateFormat(s: string): DateFormatId | null {
 
 const toMin = (y: number, mo: number, d: number, h: number, mi: number) => Date.UTC(y, mo - 1, d, h, mi) / 60000
 
-/** 依指定格式解析；時間照字面當成當地時間 */
+/** 指定した形式で解析する。時刻は書かれたとおり現地時刻として扱う */
 export function parseLocalDate(s: string, f: DateFormatId): { tm: number; tz: string } | null {
   if (f === 'iso') return null
   const m = RX[f].exec(s)
@@ -35,7 +35,7 @@ export function parseLocalDate(s: string, f: DateFormatId): { tm: number; tz: st
     if (m[7] === 'PM') h += 12
     return { tm: toMin(+m[3], MONTHS.indexOf(m[1]) + 1, +m[2], h, +m[5]), tz: m[8] }
   }
-  // zh-TW：時段對應沿用 build_data.py
+  // zh-TW：時間帯の表記の対応は build_data.py を踏襲
   let h = +m[5]
   const p = m[4] ?? ''
   if ((p === '下午' || p === '晚上') && h < 12) h += 12

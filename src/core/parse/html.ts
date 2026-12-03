@@ -2,8 +2,8 @@ import type { DateFormatId, Kind, ParseResult, RawRecord } from '../types'
 import { detectDateFormat, parseLocalDate } from './dates'
 import { ParseError } from './errors'
 
-// 不用 DOMParser：worker 裡沒有，而且 54MB 的 DOM 會吃掉好幾百 MB 記憶體。
-// 不看動詞（Watched／を視聴しました…會跟著語系變），只看連結結構判斷種類。
+// DOMParser は使わない：worker では使えず、54MB の DOM を作ると数百 MB のメモリを消費する。
+// 動詞（Watched／を視聴しました…は言語設定で変わる）は見ず、リンクの構造だけで種類を判定する。
 
 const HEADER_RX = /mdl-typography--title">([\s\S]*?)<br>/
 const BODY_RX = /mdl-typography--body-1">([\s\S]*?)<\/div>/
@@ -76,7 +76,7 @@ export function parseTakeoutHtml(text: string, onProgress?: (ratio: number) => v
       channelId = links[1][1].split('/').pop() || null
       channelName = cleanText(links[1][2])
     }
-    // header（YouTube / YouTube Music）只當作補強，主要看連結的網域
+    // header（YouTube / YouTube Music）は補助的に使うだけで、主にリンクのドメインで判定する
     const header = HEADER_RX.exec(cells[i])?.[1] ?? ''
     records.push({
       tm: date.tm,

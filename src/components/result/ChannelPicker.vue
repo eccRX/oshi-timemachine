@@ -9,7 +9,7 @@ import SectionHead from '../ui/SectionHead.vue'
 const props = defineProps<{ s: Stats }>()
 const { f, toggleSel, clearSel, setFilterOnly, chName } = useResult()
 
-// 所選期間的前 20 名，加上已選但不在前 20 的
+// 選んだ期間の上位 20 件に、選択中だが上位 20 に入っていないものを加える
 const list = computed(() => {
   const top = topK(props.s.cc, 20)
   return [...top, ...f.sel.filter((c) => !top.includes(c))]

@@ -1,6 +1,6 @@
 import { onBeforeUnmount, onMounted, ref, type Ref } from 'vue'
 
-/** 用 ResizeObserver 量容器寬度（圖表依寬度重算座標，而不是一次定死） */
+/** ResizeObserver でコンテナの幅を測る（グラフは幅に合わせて座標を計算し直す。一度きりで固定しない） */
 export function useWidth(el: Ref<HTMLElement | null>, fallback = 900) {
   const width = ref(fallback)
   let ro: ResizeObserver | null = null

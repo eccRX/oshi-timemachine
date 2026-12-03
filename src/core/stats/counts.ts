@@ -1,6 +1,6 @@
 import type { Ctx } from './select'
 
-/** 各統計模組共用的基本計數（只算 W：影片＋Music） */
+/** 各集計モジュールで共通の基本カウント（W：動画＋Music だけ） */
 export interface Counts {
   vc: Int32Array
   cc: Int32Array

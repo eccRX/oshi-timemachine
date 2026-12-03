@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// 頻道的初回視聴記錄。一律以全期間計算（不受篩選影響）
+// チャンネルの初回視聴の記録。常に全期間で計算する（絞り込みの影響を受けない）
 import { computed } from 'vue'
 import { channelProfile } from '../../core/stats/profile'
 import { dJP, fmt, miJP, tJP } from '../../core/format'

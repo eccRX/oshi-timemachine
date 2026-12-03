@@ -6,16 +6,16 @@ import type { TimeStats } from './time'
 export interface ChannelStats {
   topCh: number[]
   yearTop: { y: number; top: [number, number][] }[]
-  /** 所選年份才第一次出現的頻道（資料的第一年除外：那一年全都是「新」的） */
+  /** 選んだ年に初めて登場したチャンネル（データの最初の年は除く：その年はすべてが「新しい」ため） */
   newLoves: number[]
   numa: { c: number; days: number; from: number; to: number }[]
   gobu: { c: number; gap: number; n: number; last: number }[]
   kaikin: { c: number; m: number; n: number }[]
   champ: { m: number; c: number; n: number; tot: number }[]
   lifeCurves: { c: number; vals: number[] }[]
-  /** 期間內最後一筆的 DI（ご無沙汰的基準日） */
+  /** 期間内の最後の記録の DI（ご無沙汰の基準日） */
   endD: number
-  /** 有記錄的月數 */
+  /** 記録のある月の数 */
   mTot: number
 }
 

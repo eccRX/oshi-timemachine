@@ -12,7 +12,7 @@ import Donut from '../charts/Donut.vue'
 const props = defineProps<{ s: Stats }>()
 
 type Item = { k: string; n: number; color: string }
-/** 有固定顏色的分類照次數排序；沒有顏色的併成一個「その他」放最後 */
+/** 固定色のある分類は回数順に並べ、色のないものは「その他」にまとめて最後に置く */
 function fold(counts: number[], names: readonly string[], colors: (string | null)[], otherName: string): Item[] {
   const out: Item[] = []
   let other = 0
@@ -25,7 +25,7 @@ function fold(counts: number[], names: readonly string[], colors: (string | null
   if (other) out.push({ k: otherName, n: other, color: '--other' })
   return out
 }
-// 顏色跟著分類：GENRES 前 8 個、AGENCIES 前 8 個、LANGS 前 4 個各有固定 slot
+// 色は分類に固定：GENRES の先頭 8 件、AGENCIES の先頭 8 件、LANGS の先頭 4 件にそれぞれ専用の slot がある
 const genreColors = GENRES.map((_, k) => (k < 8 && GENRES[k] !== '削除済み動画' ? SLOTS[k] : null))
 const genres = computed(() => fold(props.s.genres, GENRES, genreColors, 'その他'))
 // agencies[0] = 個人勢・その他、agencies[i+1] = AGENCIES[i]

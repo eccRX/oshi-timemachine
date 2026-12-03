@@ -34,7 +34,7 @@ const fresh = computed<HBarRow[]>(() =>
 const multiYear = computed(() => f.years.size > 1)
 const filtered = computed(() => f.filterOnly && f.sel.length > 0)
 
-// 繰り返し見た動画：影片的頻道取資料裡第一次出現的那一筆
+// 繰り返し見た動画：動画のチャンネルは、データ中で最初に出てきたものを使う
 const rewatch = computed(() =>
   props.s.rewatch.map((v) => {
     const i = ds.v.indexOf(v)

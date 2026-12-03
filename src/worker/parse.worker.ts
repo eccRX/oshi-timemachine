@@ -1,5 +1,5 @@
-// 解析在 worker 裡跑：54MB 的檔案在主執行緒解析會讓畫面卡住好幾秒。
-// 檔案只在這裡讀，不會送到任何地方。
+// 解析は worker で行う：54MB のファイルをメインスレッドで解析すると、画面が数秒固まるため。
+// ファイルはここで読むだけで、どこにも送らない。
 import { loadFile } from '../core/load'
 import { ParseError } from '../core/parse/errors'
 import type { FromWorker, ToWorker } from './protocol'
@@ -12,7 +12,7 @@ self.onmessage = async (e: MessageEvent<ToWorker>) => {
   let last = 0
   try {
     const dataset = await loadFile(file, file.name, (phase, ratio) => {
-      // 進度訊息節流，避免每 2,000 筆就觸發主執行緒重繪
+      // 進捗メッセージを間引き、2,000 件ごとにメインスレッドの再描画が走らないようにする
       const now = performance.now()
       if (ratio === 0 || ratio === 1 || now - last > 80) {
         last = now

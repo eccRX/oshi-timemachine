@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// 全站唯一的 tooltip。內容只來自元素上的 data-tip（由 tipA() 產生、動態文字已 esc()）
+// サイト全体で 1 つだけのツールチップ。内容は要素の data-tip からだけ取る（tipA() で生成し、動的な文字列は esc() 済み）
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { sanitizeTip } from '../../core/format'
 
@@ -52,7 +52,7 @@ const onOver = (e: MouseEvent) => {
 const onMove = (e: MouseEvent) => {
   if (shown) place(e.clientX, e.clientY)
 }
-// 觸控：點一下顯示、點其他地方收起
+// タッチ操作：タップで表示、ほかの場所をタップで閉じる
 const onPointer = (e: PointerEvent) => {
   if (e.pointerType === 'mouse') return
   const t = (e.target as Element | null)?.closest?.('[data-tip]')

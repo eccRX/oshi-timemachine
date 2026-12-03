@@ -11,7 +11,7 @@ export type ProgressFn = (phase: Phase, ratio: number) => void
 const browserOffset = (ms: number) => -new Date(ms).getTimezoneOffset()
 
 /**
- * watch-history.html／.json → Dataset。worker 與測試共用。
+ * watch-history.html／.json → Dataset。worker とテストで共用する。
  * 受け付けるのはこの 2 つだけ。zip／tgz や動画などは、全体を文字列にする前に先頭だけ見て弾く
  * （数 GB のファイルを file.text() で読むとタブごと落ちる）
  */

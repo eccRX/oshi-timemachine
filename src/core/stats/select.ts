@@ -4,7 +4,7 @@ import type { Dataset } from '../types'
 export interface FilterState {
   years: Set<number>
   sel: number[]
-  /** 頻道 → 顏色 slot（'--s1'…）。選取時分配、取消時釋放，所以顏色跟著頻道走 */
+  /** チャンネル → 色の slot（'--s1'…）。選択時に割り当て、解除時に返すので、色はチャンネルについて回る */
   slot: Map<number, string>
   filterOnly: boolean
 }
@@ -14,9 +14,9 @@ export interface Ctx {
   d: Derived
   g: GlobalIndex
   f: FilterState
-  /** 篩選後的所有記錄（含社群貼文） */
+  /** 絞り込み後のすべての記録（コミュニティ投稿を含む） */
   A: Int32Array
-  /** A 之中的影片＋Music */
+  /** A のうち動画＋Music */
   W: Int32Array
 }
 
@@ -40,7 +40,7 @@ export function makeCtx(ds: Dataset, d: Derived, g: GlobalIndex, f: FilterState)
   return { ds, d, g, f, ...selectRecords(ds, d, f) }
 }
 
-/** 顏色跟著實體、不跟著排名：有選頻道時看選取 slot，否則看全期間前 8 名 */
+/** 色は対象に固定し、順位には連動させない：チャンネルを選んでいれば選択時の slot、そうでなければ全期間の上位 8 件で決める */
 export function colorOf(c: number, f: FilterState, g: GlobalIndex): string {
   if (f.sel.length) return f.slot.get(c) ?? '--other'
   const k = g.gtop.indexOf(c)

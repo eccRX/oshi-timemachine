@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// 期間の軌道：每一年是一站。同時負責年份篩選，右側是已選頻道
+// 期間の軌道：1 年を 1 駅として描く。年の絞り込みも兼ね、右側には選択中のチャンネルを出す
 import { fmt } from '../../core/format'
 import { useResult } from '../../composables/useFilter'
 

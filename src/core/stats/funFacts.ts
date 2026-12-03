@@ -4,7 +4,7 @@ import type { Counts } from './counts'
 import type { Ctx } from './select'
 
 export interface Session {
-  /** 開始／結束記錄的 index（ds 的 index） */
+  /** 開始／終了の記録の index（ds の index） */
   a: number
   b: number
   n: number
@@ -15,13 +15,13 @@ export interface Session {
 export interface FunFacts {
   streak: { n: number; from: number; to: number }
   busiest: { d: number; n: number; top: [number, number][] }
-  /** 重播次數前 10 的影片（只算還有標題的） */
+  /** 繰り返し再生した回数の上位 10 本（タイトルが残っているものだけ） */
   rewatch: number[]
   dayRep: { n: number; d: number; v: number } | null
   peaks: number[]
   commute: boolean
   night: number
-  /** 深夜（1〜4 時台）裡最晚的一筆，沒有時 -1 */
+  /** 深夜（1〜4 時台）のうち最も遅い記録。なければ -1 */
   latest: number
   session: Session | null
   sessions: number
@@ -36,7 +36,7 @@ const G_LIVECAM = GENRES.indexOf('ライブカメラ')
 const G_SHORTS = GENRES.indexOf('ショート')
 const SESSION_GAP = 30
 
-/** 一天中的兩個山：第一名，以及和它相隔 ≥ 4 小時的下一名 */
+/** 1 日のうちの 2 つの山：1 位と、そこから 4 時間以上離れた次点 */
 export function peaks(hours: number[]): number[] {
   const idx = [...hours.keys()].sort((a, b) => hours[b] - hours[a])
   const p = [idx[0]]

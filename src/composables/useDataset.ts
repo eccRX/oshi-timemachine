@@ -9,7 +9,7 @@ export interface LoadError {
   samples: string[]
 }
 
-// 全站共用一份：資料只存在這個分頁的記憶體裡，重新整理或 reset() 就消失
+// サイト全体で 1 つだけ持つ：データはこのタブのメモリ上にだけあり、再読み込みか reset() で消える
 const status = ref<'idle' | 'loading' | 'ready' | 'error'>('idle')
 const phase = ref<Phase>('read')
 const ratio = ref(0)

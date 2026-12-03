@@ -10,6 +10,10 @@ node_modules/.tmp
 .playwright-mcp
 .superpowers
 
-# 使用者的真實 Takeout 資料（只在本機測試用，絕不提交）
+# 本人の実際の Takeout データ（ローカルでのテスト専用。絶対にコミットしない）
 Takeout/
 takeout-*.zip
+
+# 開発用の AI アシスタント向けメモと作業記録（ローカルだけに置く）
+CLAUDE.md
+docs/

@@ -19,9 +19,9 @@ export default [
     files: ['**/*.vue'],
     languageOptions: { parser: vueParser, parserOptions: { parser: tseslint.parser } },
     rules: {
-      // 單一用途元件允許單字命名
+      // 用途が 1 つのコンポーネントは 1 語の名前でもよい
       'vue/multi-word-component-names': 'off',
-      // Tooltip 以外禁止 v-html（Tooltip.vue 內個別 disable）
+      // v-html は Tooltip 以外で禁止（Tooltip.vue の中だけ個別に disable）
       'vue/no-v-html': 'error',
     },
   },

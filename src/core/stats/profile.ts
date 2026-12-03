@@ -1,13 +1,13 @@
 import type { Dataset } from '../types'
 import type { Ctx } from './select'
 
-/** 頻道的「初回視聴」記錄。全部以全期間為準（不受篩選影響） */
+/** チャンネルの「初回視聴」の記録。すべて全期間を基準にする（絞り込みの影響を受けない） */
 export interface Profile {
   c: number
   first: number
-  /** 第一次看之前 24 小時內看的其他頻道（最多 3 筆，新→舊） */
+  /** 初めて見る直前 24 時間以内に見ていたほかのチャンネル（最大 3 件、新しい順） */
   before: number[]
-  /** 第一次「7 天內看滿 10 次」的那一筆 */
+  /** 初めて「7 日以内に 10 回」に達した記録 */
   hook: number | null
   h100: number | null
   total: number
@@ -16,7 +16,7 @@ export interface Profile {
   topN: number
   pkM: number
   pkN: number
-  /** 記錄開始時就已經在看（出會いはもっと前） */
+  /** 記録の開始時点ですでに見ていた（出会いはもっと前） */
   fromStart: boolean
 }
 

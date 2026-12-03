@@ -4,7 +4,7 @@ import type { Ctx } from './select'
 export interface TitleStats {
   tags: [string, number][]
   emoji: [string, number][]
-  /** 【】的內容，以「不同影片」計數 */
+  /** 【】の中身。「異なる動画」の数で数える */
   brackets: [string, number][]
 }
 

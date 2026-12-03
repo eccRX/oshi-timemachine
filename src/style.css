@@ -1,11 +1,11 @@
 @import 'tailwindcss';
 
 /*
-  視覺概念「票券」：日本鐵路紙本車票（淡綠底紋、深藍油墨、點陣印字、剪票章）。
-  配色規則（dataviz）：
-  - 類別色固定 8 個 slot（--s1..--s8）＋ --other，數值沿用舊站、不要改；顏色跟著實體 → 一律經由 colorOf()
-  - 連續量用 --q0..--q5 單色階，搭配 binner() 的分位數分箱
-  - 文字不用系列色
+  ビジュアルのコンセプトは「乗車券」：日本の鉄道の紙のきっぷ（淡い緑の地紋、紺のインク、ドット印字、改札印）。
+  配色のルール（dataviz）：
+  - カテゴリ色は 8 つの slot（--s1..--s8）＋ --other で固定。値は旧サイトを踏襲しており、変えないこと。色は対象に固定する → 必ず colorOf() を通す
+  - 連続量は --q0..--q5 の単色の階調を使い、binner() の分位数で区切る
+  - 文字にはシリーズの色を使わない
 */
 :root {
   color-scheme: light;
@@ -69,7 +69,7 @@ svg text { fill: var(--text-secondary); font-size: 11px; font-family: inherit; }
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 
-/* 圖表共用（各圖表元件的 SVG 都靠這幾個 class） */
+/* グラフ共通（各グラフコンポーネントの SVG はこれらの class に依存する） */
 .gl { stroke: var(--line); }
 .xh { stroke: var(--text-tertiary); stroke-width: 1; stroke-dasharray: 3 3; pointer-events: none; opacity: 0; }
 .sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; vertical-align: -1px; flex: none; }

@@ -3,10 +3,10 @@ import { GENRES } from '../classify/genre'
 import type { Dataset } from '../types'
 import type { Ctx } from './select'
 
-/** 切り抜きからの沼落ち（推定）：先看了提到某人的切り抜き，之後才第一次看本人的頻道 */
+/** 切り抜きからの沼落ち（推定）：ある人に触れた切り抜きを先に見て、そのあと初めて本人のチャンネルを見たもの */
 export interface Gateway {
   c: number
-  /** 入坑那支切り抜き的記錄 index */
+  /** きっかけになった切り抜きの記録 index */
   clipI: number
   clipC: number
   gapDays: number
@@ -17,7 +17,7 @@ const MIN_VIEWS = 20
 const MAX_GAP_MIN = 180 * 1440
 const cache = new WeakMap<Dataset, Gateway[]>()
 
-/** 頻道名稱 → 用來比對標題的別名（「領国つかさ / Tsukasa Ryogoku」→ 兩個）。事務所名稱不算 */
+/** チャンネル名 → タイトル照合に使う別名（「領国つかさ / Tsukasa Ryogoku」→ 2 つ）。事務所名は含めない */
 export function aliasesOf(name: string): string[] {
   return name
     .split(/[/／|｜【】[\]()（）]/)
@@ -26,13 +26,13 @@ export function aliasesOf(name: string): string[] {
     .map((s) => s.toLowerCase())
 }
 
-/** 只依全期間計算一次（不受篩選影響） */
+/** 全期間で 1 回だけ計算する（絞り込みの影響を受けない） */
 export function clipGateway(ctx: Ctx): Gateway[] {
   const { ds, d, g } = ctx
   const hit = cache.get(ds)
   if (hit) return hit
 
-  // 被 2 個以上頻道共用的別名（團體名、「公式」等）無法辨識是誰，不用
+  // 2 つ以上のチャンネルで共有される別名（グループ名、「公式」など）は誰のことか判別できないので使わない
   const all = ds.channels.map((ch) => aliasesOf(ch.name))
   const freq = new Map<string, number>()
   for (const as of all) for (const a of new Set(as)) freq.set(a, (freq.get(a) ?? 0) + 1)

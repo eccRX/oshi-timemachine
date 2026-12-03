@@ -20,7 +20,7 @@ const g = computed(() => {
   const n = Math.max(1, props.items.length)
   const bw = iw / n
   const gap = Math.min(6, Math.max(1, bw * 0.22))
-  // 長條太密時，刻度文字只挑一部分顯示
+  // 棒が密なときは、目盛りの文字を間引いて表示する
   const every = Math.max(1, Math.ceil(36 / bw))
   const bars = props.items.map((it, i) => {
     const h = (ih * it.n) / hi

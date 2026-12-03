@@ -1,14 +1,14 @@
-// 顯示用的小工具。tooltip 的 html 裡，動態文字一律先 esc()
+// 表示用の小さなユーティリティ。ツールチップの html では、動的な文字列を必ず先に esc() する
 
 export const esc = (s: unknown) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
 
-/** 綁到元素上：v-bind="tipA(html)"。Vue 會處理屬性本身的 escape，html 內的動態文字要自己 esc() */
+/** 要素にバインドする：v-bind="tipA(html)"。属性値のエスケープは Vue が行うが、html 内の動的な文字列は自分で esc() すること */
 export const tipA = (html: string) => ({ 'data-tip': html })
 
 /**
- * Tooltip 的最後一道防線：只留下圖表會用到的標記（b / br / small / 色塊 span），
- * 其餘任何 `<` `>` 一律變成文字。就算哪個呼叫端忘了 esc()，標題裡的 HTML 也不會被執行
+ * ツールチップの最後の防御線：グラフで使うタグ（b / br / small / 色見本の span）だけを残し、
+ * それ以外の `<` `>` はすべて文字として扱う。呼び出し側が esc() を忘れても、タイトル中の HTML は実行されない
  */
 const SAFE_TAG = /^<(?:\/?(?:b|small|span)|br)>$|^<span class="sw" style="background:var\(--[a-z0-9-]+\)">$/
 export const sanitizeTip = (html: string) =>
@@ -24,7 +24,7 @@ export function niceStep(x: number): number {
 }
 export const fmtK = (v: number) => (v >= 1000 ? (v / 1000).toFixed(v % 1000 ? 1 : 0) + 'k' : String(Math.round(v * 10) / 10))
 
-/** 連續量的分位數分箱 → 0..5（對應 --q0..--q5；0 = 沒有資料） */
+/** 連続量を分位数で区切る → 0..5（--q0..--q5 に対応。0 = データなし） */
 export function binner(values: Iterable<number>): (n: number) => number {
   const v = [...values].filter((x) => x > 0).sort((a, b) => a - b)
   if (!v.length) return () => 0

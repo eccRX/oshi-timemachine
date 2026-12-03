@@ -9,10 +9,10 @@ export interface Overview {
   channels: number
   oneTimers: number
   activeDays: number
-  /** 所選年份在資料範圍內的總日數 */
+  /** 選んだ年のうち、データの範囲内にある日数の合計 */
   spanDays: number
   perDay: number
-  /** 只選一年、且資料有前一年時：前一年同條件的數字 */
+  /** 1 年だけを選んでいて、データに前年があるとき：前年の同じ条件での数値 */
   prev: { y: number; total: number; channels: number } | null
 }
 

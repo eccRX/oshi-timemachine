@@ -4,11 +4,11 @@ import { LANGS } from '../classify/lang'
 import type { Ctx } from './select'
 
 export interface Breakdown {
-  /** GENRES 的 index（含社群貼文，所以用 A） */
+  /** GENRES の index（コミュニティ投稿を含むので A を使う） */
   genres: number[]
-  /** index 0 = 個人勢・その他；i+1 = AGENCIES[i] */
+  /** index 0 = 個人勢・その他、i+1 = AGENCIES[i] */
   agencies: number[]
-  /** LANGS 的 index（只算還有標題的影片） */
+  /** LANGS の index（タイトルが残っている動画だけ） */
   langs: number[]
 }
 

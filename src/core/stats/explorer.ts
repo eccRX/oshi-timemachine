@@ -4,10 +4,10 @@ import type { Ctx } from './select'
 
 export interface ExplorerRow {
   c: number
-  /** 年 → 次數 */
+  /** 年 → 回数 */
   y: Record<number, number>
   n: number
-  /** 所選期間內第一筆／最後一筆的記錄 index */
+  /** 選んだ期間内の最初／最後の記録の index */
   f: number
   l: number
 }
@@ -15,8 +15,8 @@ export interface ExplorerRow {
 export type ExplorerSort = 'c' | 'aff' | 'cat' | 'f' | 'l' | 'n' | `y${number}`
 
 /**
- * チャンネル図鑑：所選年份內看過 ≥ 3 次的頻道。
- * agency / genre 是 <select> 的值（'' = 全部；agency '-1' = 個人勢・その他）
+ * チャンネル図鑑：選んだ年に 3 回以上見たチャンネル。
+ * agency / genre は <select> の値（'' = すべて、agency '-1' = 個人勢・その他）
  */
 export function explorerRows(ctx: Ctx, q: string, agency: string, genre: string, sort: ExplorerSort | string, dir: 1 | -1): ExplorerRow[] {
   const { ds, d, g, f } = ctx
@@ -66,7 +66,7 @@ export function explorerRows(ctx: Ctx, q: string, agency: string, genre: string,
   return rows
 }
 
-/** 圖鑑列的 sparkline 用：所選年份內每月次數 */
+/** 図鑑の行のスパークライン用：選んだ年の月ごとの回数 */
 export function channelMonthly(ctx: Ctx, c: number): Map<number, number> {
   const { d, g, f } = ctx
   const m = new Map<number, number>()

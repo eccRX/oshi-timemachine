@@ -10,7 +10,7 @@ import { computeTitles, type TitleStats } from './titles'
 export type Stats = Counts & Overview & FunFacts & TimeStats & Breakdown & ChannelStats & TitleStats
 export type MaybeStats = Stats | { empty: true }
 
-/** 依篩選條件算出整頁的統計。沒有任何影片／Music 記錄時回傳 { empty: true } */
+/** 絞り込み条件に応じてページ全体の集計を計算する。動画／Music の記録が 1 件もなければ { empty: true } を返す */
 export function computeAll(ctx: Ctx): MaybeStats {
   if (!ctx.W.length) return { empty: true }
   const b = computeCounts(ctx)

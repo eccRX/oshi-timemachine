@@ -7,17 +7,17 @@ import { ytC, ytV } from '../core/format'
 
 export const MAX_SEL = 8
 
-/** 結果頁的篩選狀態與統計。ResultPage 建立一次，子元件用 useResult() 取得 */
+/** 結果ページの絞り込み状態と集計。ResultPage で 1 回だけ作り、子コンポーネントは useResult() で受け取る */
 export function useFilter(ds: Dataset, d: Derived = derive(ds), g: GlobalIndex = buildGlobalIndex(ds, d)) {
   const f = reactive<FilterState>({ years: new Set(d.years), sel: [], slot: new Map(), filterOnly: false })
 
-  // 統計迴圈裡不要碰 reactive proxy：每次都取一份純物件快照
+  // 集計ループの中では reactive proxy に触らない：毎回プレーンなオブジェクトのスナップショットを取る
   const snapshot = (): FilterState => ({ years: new Set(f.years), sel: [...f.sel], slot: new Map(f.slot), filterOnly: f.filterOnly })
   const ctx = computed<Ctx>(() => makeCtx(ds, d, g, snapshot()))
   const stats = computed<MaybeStats>(() => computeAll(ctx.value))
   const isAll = computed(() => f.years.size === d.years.length)
 
-  // 年份的切換規則照舊站：全期間時點某一年 → 只選那一年；最後一年不能取消
+  // 年の切り替えは旧サイトと同じ：全期間のときに年を押すとその年だけを選ぶ。最後の 1 年は外せない
   function toggleYear(y: number) {
     if (isAll.value) f.years = new Set([y])
     else if (f.years.has(y)) {
@@ -48,7 +48,7 @@ export function useFilter(ds: Dataset, d: Derived = derive(ds), g: GlobalIndex =
   }
   const colorOf = (c: number) => colorOfRaw(c, f, g)
 
-  // 各年份的觀看次數（影片＋Music），給期間軌道顯示
+  // 年ごとの視聴回数（動画＋Music）。期間の軌道に表示する
   const yearCount = new Map<number, number>()
   for (let i = 0; i < ds.tm.length; i++) if (ds.k[i] !== 2) yearCount.set(d.Y[i], (yearCount.get(d.Y[i]) ?? 0) + 1)
 
@@ -84,7 +84,7 @@ export function useFilter(ds: Dataset, d: Derived = derive(ds), g: GlobalIndex =
 }
 
 export type ResultApi = ReturnType<typeof useFilter>
-// Symbol.for：dev 的 HMR 重新執行這個模組時，key 仍然相同
+// Symbol.for：dev の HMR でこのモジュールが再実行されても、key が変わらないようにする
 const KEY: InjectionKey<ResultApi> = Symbol.for('oshi-tm:result')
 
 export function useResult(): ResultApi {

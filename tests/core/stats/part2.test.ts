@@ -7,15 +7,15 @@ import { chIndex, ctxOf, di, makeDataset, type Spec } from '../../helpers/makeDa
 
 const pad = (n: number) => String(n).padStart(2, '0')
 const specs: Spec[] = []
-// A：2024/06/01〜06/05，每天 20 次 → 5 天內到 100 次
+// A：2024/06/01〜06/05 に毎日 20 回 → 5 日で 100 回に達する
 for (let k = 0; k < 100; k++) {
   const day = 1 + Math.floor(k / 20)
   const min = k % 20
   specs.push({ at: `2024-06-0${day} 10:${pad(min)}`, ch: 'A', v: `a${k % 5}`, title: `【雑談】おしゃべり${k % 5} #123 #テスト` })
 }
-// O：1 月看了 60 次之後就沒再看
+// O：1 月に 60 回見たあとは見ていない
 for (let k = 0; k < 60; k++) specs.push({ at: `2024-01-10 ${pad(10 + Math.floor(k / 60))}:${pad(k % 60)}`, ch: 'O', v: 'o', title: '【歌枠】うた🎤' })
-// S：每 8 天看 1 次，永遠到不了「7 天 10 次」
+// S：8 日に 1 回なので、「7 日で 10 回」には永遠に届かない
 for (let k = 0; k < 12; k++) {
   const d = new Date(Date.UTC(2024, 1, 1 + k * 8))
   specs.push({ at: `${d.toISOString().slice(0, 10)} 12:00`, ch: 'S', v: 's', title: '定期配信' })
@@ -43,7 +43,7 @@ describe('channel stats', () => {
   })
   it('counts months with at least one view', () => {
     expect(s.kaikin.find((o) => o.c === S)!.m).toBe(3) // 2/1〜4/29
-    expect(s.mTot).toBe(5) // 1、2、3、4、6 月（5 月沒有記錄）
+    expect(s.mTot).toBe(5) // 1、2、3、4、6 月（5 月は記録なし）
   })
   it('picks the monthly champion', () => {
     expect(s.champ.find((o) => o.m === 2024 * 12 + 5)).toMatchObject({ c: A, n: 100 })

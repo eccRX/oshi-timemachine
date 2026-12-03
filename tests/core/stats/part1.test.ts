@@ -17,7 +17,7 @@ describe('derive', () => {
   it('derives calendar fields with Monday = 0', () => {
     const d = derive(ds)
     expect(d.years).toEqual([2024])
-    expect(d.WD[0]).toBe(0) // 2024-01-01 是星期一
+    expect(d.WD[0]).toBe(0) // 2024-01-01 は月曜日
     expect(d.HR[0]).toBe(23)
     expect(d.MI[0]).toBe(2024 * 12)
     expect(d.DI[0]).toBe(di('2024-01-01'))
@@ -56,7 +56,7 @@ describe('computeAll (part 1)', () => {
   it('finds the busiest day and the day-repeat record', () => {
     expect(s.busiest.d).toBe(di('2024-01-02'))
     expect(s.busiest.n).toBe(3)
-    expect(s.dayRep).toBeNull() // v1 的兩次跨日，同一天沒有重播
+    expect(s.dayRep).toBeNull() // v1 の 2 回は日をまたいでいるので、同じ日の繰り返しはない
     const r = computeAll(
       ctxOf(
         makeDataset([

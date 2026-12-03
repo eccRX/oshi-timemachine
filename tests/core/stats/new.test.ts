@@ -40,7 +40,7 @@ describe('succession', () => {
   add('B', 5, 20)
   add('B', 7, 30)
   add('A', 8, 10)
-  add('C', 10, 3) // 這一季總數 < 10，跳過
+  add('C', 10, 3) // この四半期は合計 < 10 なので対象外
   const ds = makeDataset(specs)
   const ctx = ctxOf(ds)
   const q = (y: number, k: number) => y * 4 + k

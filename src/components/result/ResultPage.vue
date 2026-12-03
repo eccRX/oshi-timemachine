@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import type { Dataset } from '../../core/types'
 import { useFilter } from '../../composables/useFilter'
 import Ticket from '../gate/Ticket.vue'
@@ -19,11 +19,13 @@ import WhatWatched from './WhatWatched.vue'
 import TitleWords from './TitleWords.vue'
 import Explorer from './Explorer.vue'
 import PageFooter from './PageFooter.vue'
+import ShareDialog from '../share/ShareDialog.vue'
 
 const props = defineProps<{ ds: Dataset }>()
 const r = useFilter(props.ds)
 const s = computed(() => ('empty' in r.stats.value ? null : r.stats.value))
 const filtered = computed(() => r.f.filterOnly && r.f.sel.length > 0)
+const sharing = ref(false)
 </script>
 
 <template>
@@ -37,6 +39,9 @@ const filtered = computed(() => r.f.filterOnly && r.f.sel.length > 0)
     </p>
     <p v-if="!s" class="empty card">この条件では記録がありません。</p>
     <template v-else>
+      <div class="actions">
+        <button type="button" class="share-btn" @click="sharing = true">シェア画像をつくる</button>
+      </div>
       <SummaryTiles :s="s" />
       <FunCards :s="s" />
       <Trends :s="s" />
@@ -50,6 +55,7 @@ const filtered = computed(() => r.f.filterOnly && r.f.sel.length > 0)
       <WhatWatched :s="s" />
       <TitleWords :s="s" />
       <Explorer :s="s" />
+      <ShareDialog v-model="sharing" :s="s" />
     </template>
     <PageFooter />
   </main>
@@ -70,6 +76,23 @@ const filtered = computed(() => r.f.filterOnly && r.f.sel.length > 0)
   /* minmax(0, 1fr)：一覧表など横に長い子要素が列幅を押し広げないように */
   grid-template-columns: minmax(0, 1fr);
   gap: 40px;
+}
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: -28px;
+}
+.share-btn {
+  border: 2px solid var(--text-primary);
+  background: var(--surface-1);
+  border-radius: 999px;
+  padding: 6px 18px;
+  font-weight: 700;
+  font-size: 14px;
+}
+.share-btn:hover {
+  background: var(--text-primary);
+  color: var(--surface-1);
 }
 .banner {
   margin: 0;

@@ -1,0 +1,178 @@
+// 把 CardModel 畫成 1200×675 的票券風圖片
+import { binner, fmt } from '../../core/format'
+import type { CardModel } from './cards'
+
+export const CARD_W = 1200
+export const CARD_H = 675
+
+// Canvas 讀不到 CSS 變數，這裡照抄 style.css 的兩套色票（改色時兩邊要一起改）
+const PALETTE = {
+  light: {
+    ticket: '#dcebe3', pattern: '#c6dcd0', stripe: '#2a2f38', ink: '#15233b', ink2: '#4c5a70', ink3: '#7a8698',
+    line: '#a9bfb3', stamp: '#b8185a', track: '#c9d8cf',
+    s: { '--s1': '#257de0', '--s2': '#f47230', '--s3': '#00b894', '--s4': '#f2a600', '--s5': '#ee7fac', '--s6': '#008a17', '--s7': '#6a4ce2', '--s8': '#ec4647', '--other': '#b5b3ad' } as Record<string, string>,
+    q: ['#e4ece7', '#cce3fd', '#9dc8f7', '#519ced', '#2370cd', '#0e3d7e'],
+  },
+  dark: {
+    ticket: '#1b3040', pattern: '#22394b', stripe: '#05080d', ink: '#e8eef6', ink2: '#a5b2c6', ink3: '#74839a',
+    line: '#35506b', stamp: '#ff6fa5', track: '#283c57',
+    s: { '--s1': '#338ced', '--s2': '#e76624', '--s3': '#00a888', '--s4': '#d28e05', '--s5': '#e24d8b', '--s6': '#0aac23', '--s7': '#9887ef', '--s8': '#eb6263', '--other': '#5c5c5c' } as Record<string, string>,
+    q: ['#1c2c41', '#0e3d7e', '#1757ac', '#2370cd', '#519ced', '#9dc8f7'],
+  },
+}
+type Pal = (typeof PALETTE)['light']
+
+const SANS = "'Zen Kaku Gothic New', 'Hiragino Sans', 'Yu Gothic UI', 'Meiryo', sans-serif"
+const DOT = "'DotGothic16', 'Zen Kaku Gothic New', monospace"
+const sans = (w: number, px: number) => `${w} ${px}px ${SANS}`
+const dot = (px: number) => `400 ${px}px ${DOT}`
+const WDS = ['月', '火', '水', '木', '金', '土', '日']
+const SITE = '視聴履歴分析'
+const X0 = 64
+const X1 = CARD_W - 64
+
+export const siteUrl = () => (import.meta.env.VITE_SITE_URL as string | undefined) || location.origin + '/'
+
+/** 字型是 unicode-range 切片載入的：先把要畫的字全部載進來，否則 canvas 會用系統預設字型 */
+async function loadFonts(m: CardModel) {
+  const text = [SITE, m.heading, m.period, m.subject ?? '', ...m.facts.flatMap((f) => [f.k, f.v, f.u ?? '']), ...m.rows.map((r) => r.label), WDS.join(''), siteUrl(), '0123456789,回日時台、〜年月①②③④⑤'].join('')
+  const specs = [sans(400, 20), sans(700, 20), sans(900, 20), dot(20)]
+  await Promise.all(specs.map((s) => document.fonts.load(s, text)))
+}
+
+function fit(c: CanvasRenderingContext2D, s: string, max: number) {
+  if (c.measureText(s).width <= max) return s
+  let t = s
+  while (t.length > 1 && c.measureText(t + '…').width > max) t = t.slice(0, -1)
+  return t + '…'
+}
+
+function text(c: CanvasRenderingContext2D, s: string, x: number, y: number, font: string, color: string, align: CanvasTextAlign = 'left', max?: number) {
+  c.font = font
+  c.fillStyle = color
+  c.textAlign = align
+  c.fillText(max ? fit(c, s, max) : s, x, y)
+}
+
+/** 數字＋單位（單位用小一號） */
+function valueWithUnit(c: CanvasRenderingContext2D, v: string, u: string | undefined, x: number, y: number, px0: number, p: Pal, max: number) {
+  // 放不下時先縮小字級（最小到 6 成），還是放不下才截斷
+  let px = px0
+  c.font = dot(px)
+  while (px > px0 * 0.6 && c.measureText(v).width > max) c.font = dot((px -= 2))
+  const vv = fit(c, v, max)
+  text(c, vv, x, y, dot(px), p.ink)
+  if (u) {
+    c.font = dot(px)
+    const w = c.measureText(vv).width
+    text(c, u, x + w + 6, y, sans(700, Math.round(px * 0.45)), p.ink2)
+  }
+}
+
+function frame(c: CanvasRenderingContext2D, m: CardModel, p: Pal) {
+  c.fillStyle = p.ticket
+  c.fillRect(0, 0, CARD_W, CARD_H)
+  // 車票的斜紋底
+  c.strokeStyle = p.pattern
+  c.lineWidth = 2
+  for (let x = -CARD_H; x < CARD_W; x += 14) {
+    c.beginPath()
+    c.moveTo(x, CARD_H)
+    c.lineTo(x + CARD_H, 0)
+    c.stroke()
+  }
+  // 上方黑帶
+  c.fillStyle = p.stripe
+  c.fillRect(0, 0, CARD_W, 64)
+  text(c, SITE, X0, 43, dot(28), '#ffffff')
+  text(c, 'YouTube 視聴履歴', X1, 41, sans(700, 18), '#c9d3df', 'right')
+  // 標題與期間
+  text(c, m.heading, X0, 140, sans(900, 46), p.ink, 'left', 760)
+  text(c, m.period, X0, 186, dot(28), p.ink2)
+  // 下緣的切り取り線
+  c.strokeStyle = p.line
+  c.setLineDash([10, 8])
+  c.lineWidth = 2
+  c.beginPath()
+  c.moveTo(X0, 600)
+  c.lineTo(X1, 600)
+  c.stroke()
+  c.setLineDash([])
+  text(c, SITE, X1, 640, sans(900, 20), p.ink, 'right')
+  c.font = sans(900, 20)
+  const w = c.measureText(SITE).width
+  text(c, siteUrl().replace(/^https?:\/\//, '').replace(/\/$/, ''), X1 - w - 16, 640, dot(20), p.ink2, 'right')
+  text(c, 'ファイルはブラウザの中だけで集計', X0, 640, sans(400, 17), p.ink3)
+}
+
+function bars(c: CanvasRenderingContext2D, m: CardModel, p: Pal, x: number, y: number, w: number, rowH: number) {
+  const mx = Math.max(1, ...m.rows.map((r) => r.n))
+  m.rows.forEach((r, k) => {
+    const yy = y + k * rowH
+    text(c, String(k + 1), x, yy + 26, dot(26), p.ink3)
+    text(c, fmt(r.n), x + w, yy + 26, dot(24), p.ink, 'right')
+    c.font = dot(24)
+    const nw = c.measureText(fmt(r.n)).width
+    text(c, r.label, x + 40, yy + 26, sans(700, 26), p.ink, 'left', w - 40 - nw - 20)
+    const bw = w - 40
+    c.fillStyle = p.track
+    c.fillRect(x + 40, yy + 40, bw, 8)
+    c.fillStyle = p.s[r.color] ?? p.s['--other']
+    c.fillRect(x + 40, yy + 40, Math.max(4, (bw * r.n) / mx), 8)
+  })
+}
+
+function facts(c: CanvasRenderingContext2D, m: CardModel, p: Pal, x: number, y: number, colW: number, cols: number, rowH: number, px: number) {
+  m.facts.forEach((f, k) => {
+    const fx = x + (k % cols) * colW
+    const fy = y + Math.floor(k / cols) * rowH
+    text(c, f.k, fx, fy, sans(700, 20), p.ink2)
+    valueWithUnit(c, f.v, f.u, fx, fy + px + 14, px, p, colW - (f.u ? 70 : 20))
+  })
+}
+
+function heat(c: CanvasRenderingContext2D, m: CardModel, p: Pal) {
+  const h = m.heat ?? []
+  const bin = binner(h.flat())
+  const x = X0 + 40
+  const y = 230
+  const cw = (X1 - x) / 24
+  const ch = 44
+  h.forEach((row, wd) => {
+    text(c, WDS[wd], X0 + 8, y + wd * ch + 30, sans(700, 20), p.ink2)
+    row.forEach((n, hr) => {
+      c.fillStyle = p.q[bin(n)]
+      c.fillRect(x + hr * cw + 2, y + wd * ch + 2, cw - 4, ch - 4)
+    })
+  })
+  for (const hr of [0, 6, 12, 18, 23]) text(c, `${hr}時`, x + hr * cw + cw / 2, y + 7 * ch + 26, dot(18), p.ink3, 'center')
+  // 右上：補充說明
+  m.facts.forEach((f, k) => text(c, `${f.k}：${f.v}`, X1, 140 + k * 40, sans(700, 22), p.ink2, 'right'))
+}
+
+export async function drawCard(canvas: HTMLCanvasElement, m: CardModel, theme: 'light' | 'dark'): Promise<void> {
+  await loadFonts(m)
+  const p = PALETTE[theme]
+  canvas.width = CARD_W
+  canvas.height = CARD_H
+  const c = canvas.getContext('2d')!
+  c.textBaseline = 'alphabetic'
+  frame(c, m, p)
+  switch (m.kind) {
+    case 'year':
+      facts(c, m, p, X0, 270, 270, 2, 150, 56)
+      text(c, 'よく見たチャンネル', 640, 250, sans(700, 20), p.ink2)
+      bars(c, { ...m, rows: m.rows }, p, 640, 266, X1 - 640, 64)
+      break
+    case 'top5':
+      bars(c, m, p, X0, 226, X1 - X0, 72)
+      break
+    case 'rhythm':
+      heat(c, m, p)
+      break
+    case 'encounter':
+      text(c, m.subject ?? '', X0, 290, sans(900, 52), p.ink, 'left', X1 - X0)
+      facts(c, m, p, X0, 390, (X1 - X0) / 4, 4, 0, 52)
+      break
+  }
+}

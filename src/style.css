@@ -72,3 +72,11 @@ svg text { fill: var(--text-secondary); font-size: 11px; font-family: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* 圖表共用（各圖表元件的 SVG 都靠這幾個 class） */
+.gl { stroke: var(--line); }
+.xh { stroke: var(--text-tertiary); stroke-width: 1; stroke-dasharray: 3 3; pointer-events: none; opacity: 0; }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; vertical-align: -1px; flex: none; }
+.chip { display: inline-block; font-size: 11px; line-height: 1; padding: 3px 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--text-secondary); margin-left: 6px; vertical-align: 1px; white-space: nowrap; }
+.empty { color: var(--text-tertiary); font-size: 13.5px; margin: 0; }
+.chart { width: 100%; min-width: 0; }

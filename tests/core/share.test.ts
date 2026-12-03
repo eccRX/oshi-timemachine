@@ -101,6 +101,63 @@ describe('buildCardModel: 集計の条件（basis）', () => {
   })
 })
 
+describe('buildCardModel: compare（選んだチャンネルを並べる）', () => {
+  const [A, B] = [chIndex(ds, 'A'), chIndex(ds, 'B')]
+  it('makes one column per channel with period facts', () => {
+    const m = buildCardModel('compare', stats, ctx, { hideNames: false, channels: [A, B] })
+    expect(m.cols?.map((c) => c.label)).toEqual(['A', 'B'])
+    const f = Object.fromEntries(m.cols![0].facts.map((x) => [x.k, x.v + (x.u ?? '')]))
+    expect(f['視聴回数']).toBe('15回')
+    expect(f['いちばん見た月']).toBe('2024年1月')
+    expect(Object.keys(f)).toEqual(['視聴回数', '見た日数', '見た動画', 'よく見る時間帯', 'いちばん見た月'])
+  })
+  it('hides names and carries no titles', () => {
+    const m = buildCardModel('compare', stats, ctx, { hideNames: true, channels: [A, B] })
+    expect(m.cols?.map((c) => c.label)).toEqual(['チャンネル①', 'チャンネル②'])
+    expect(JSON.stringify(m)).not.toContain('ひみつのタイトル')
+  })
+  it('gives every column its own color even when other channels are selected on the page', () => {
+    const c = ctxOf(ds, { sel: [chIndex(ds, 'F')], slot: new Map([[chIndex(ds, 'F'), '--s1']]) })
+    const m = buildCardModel('compare', computeAll(c) as Stats, c, { hideNames: false, channels: [A, B, chIndex(ds, 'F')] })
+    const colors = m.cols!.map((x) => x.color)
+    expect(new Set(colors).size).toBe(3)
+    expect(colors).not.toContain('--other')
+    // ページで選んでいるチャンネルはページと同じ色
+    expect(colors[2]).toBe('--s1')
+  })
+  it('counts only the chosen years', () => {
+    const c25 = ctxOf(ds, { years: new Set([2025]) })
+    const m = buildCardModel('compare', computeAll(c25) as Stats, c25, { hideNames: false, channels: [A, B] })
+    expect(m.cols!.map((c) => c.facts[0].v)).toEqual(['1', '0'])
+  })
+})
+
+describe('buildCardModel: ranking（選んだ中の Top 10）', () => {
+  const ix = (...ns: string[]) => ns.map((n) => chIndex(ds, n))
+  it('ranks only the chosen channels by views in the period', () => {
+    const m = buildCardModel('ranking', stats, ctx, { hideNames: false, channels: ix('F', 'B', 'D', 'A') })
+    expect(m.rows.map((r) => [r.label, r.n])).toEqual([['A', 15], ['B', 11], ['D', 6], ['F', 2]])
+    expect(m.subject).toBe('選んだ 4 チャンネルの中で')
+  })
+  it('names the group when one is given', () => {
+    const m = buildCardModel('ranking', stats, ctx, { hideNames: true, channels: ix('A', 'B'), unit: 'すぺしゃりて' })
+    expect(m.subject).toBe('すぺしゃりて 2 チャンネルの中で')
+    expect(m.rows.map((r) => r.label)).toEqual(['チャンネル①', 'チャンネル②'])
+  })
+  it('is not narrowed by「選んだチャンネルだけで集計」', () => {
+    const c = ctxOf(ds, { sel: [chIndex(ds, 'A')], filterOnly: true })
+    const m = buildCardModel('ranking', computeAll(c) as Stats, c, { hideNames: false, channels: ix('B', 'C') })
+    expect(m.rows.map((r) => r.n)).toEqual([11, 8])
+  })
+  it('keeps at most 10 rows', () => {
+    const many = Array.from({ length: 12 }, (_, k) => ({ at: `2024-03-${String(k + 1).padStart(2, '0')} 10:00`, ch: `M${k}`, v: `m${k}` }))
+    const ds2 = makeDataset(many)
+    const c2 = ctxOf(ds2)
+    const m = buildCardModel('ranking', computeAll(c2) as Stats, c2, { hideNames: false, channels: ds2.channels.map((_, i) => i) })
+    expect(m.rows.length).toBe(10)
+  })
+})
+
 describe('shareText', () => {
   it('builds the neutral X post text', () => {
     expect(shareText('2024年', 'https://example.com/')).toBe('2024年の YouTube 視聴履歴を分析しました #視聴履歴分析 https://example.com/')

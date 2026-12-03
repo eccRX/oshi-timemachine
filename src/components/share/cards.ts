@@ -2,11 +2,12 @@
 // プライバシーのルール：モデルには動画タイトルを一切入れない。日付は「YYYY年M月」まで、時刻は入れない。hideNames のときはチャンネル名を「チャンネル①」…に置き換える
 import type { Stats } from '../../core/stats'
 import type { Ctx } from '../../core/stats/select'
-import { colorOf } from '../../core/stats/select'
+import { SLOTS, colorOf } from '../../core/stats/select'
 import { channelProfile } from '../../core/stats/profile'
+import { compareChannels } from '../../core/stats/compare'
 import { WD, fmt, hourJP } from '../../core/format'
 
-export type CardKind = 'year' | 'top5' | 'rhythm' | 'encounter'
+export type CardKind = 'year' | 'top5' | 'rhythm' | 'encounter' | 'compare' | 'ranking'
 
 export interface CardRow {
   label: string
@@ -19,13 +20,20 @@ export interface CardFact {
   v: string
   u?: string
 }
+/** compare カードの 1 列（1 チャンネル） */
+export interface CardCol {
+  label: string
+  color: string
+  facts: CardFact[]
+}
 export interface CardModel {
   kind: CardKind
   /** 期間：「2024年1月〜2025年2月」 */
   period: string
   heading: string
-  /** encounter カードのチャンネル名 */
+  /** encounter：チャンネル名。ranking：「すぺしゃりて 23 チャンネルの中で」 */
   subject?: string
+  cols?: CardCol[]
   /** 集計の条件（ショート・少ないチャンネルを除いた、選んだチャンネルだけ、など）。全部を数えているときはない */
   basis?: string
   facts: CardFact[]
@@ -39,7 +47,15 @@ export const CARD_KINDS: { kind: CardKind; label: string }[] = [
   { kind: 'top5', label: 'よく見たチャンネル' },
   { kind: 'rhythm', label: '曜日と時間帯' },
   { kind: 'encounter', label: '初回視聴の記録' },
+  { kind: 'compare', label: 'チャンネル比較' },
+  { kind: 'ranking', label: '選んだ中のランキング' },
 ]
+/** 選ぶチャンネルの数。compare は列の幅（名前が読める幅）で 4 つまで */
+export const PICK_RANGE: Partial<Record<CardKind, { min: number; max: number }>> = {
+  compare: { min: 2, max: 4 },
+  ranking: { min: 2, max: Infinity },
+}
+export const RANKING_ROWS = 10
 
 const CIRCLED = '①②③④⑤⑥⑦⑧⑨⑩'
 const monthJP = (mi: number) => `${Math.floor(mi / 12)}年${(mi % 12) + 1}月`
@@ -61,13 +77,30 @@ function basisOf(ctx: Ctx, withFilter: boolean): string | undefined {
   return excl ? `${excl}を除いて集計` : undefined
 }
 
+/**
+ * compare／ranking の色。ページ上の色（選択中ならその色、未選択なら全期間上位の色）を優先し、
+ * 色のないチャンネルには空いている色を並び順に割り当てる（8 色を超えた分は灰色）。
+ * colorOf だけだと、ページで別のチャンネルを選んでいるとき全部灰色になってしまう
+ */
+function pickColors(chs: number[], ctx: Ctx) {
+  const m = new Map<number, string>()
+  for (const c of chs) {
+    const s = colorOf(c, ctx.f, ctx.g)
+    if (s !== '--other' && ![...m.values()].includes(s)) m.set(c, s)
+  }
+  const used = new Set(m.values())
+  const free = SLOTS.filter((s) => !used.has(s))
+  for (const c of chs) if (!m.has(c) && free.length) m.set(c, free.shift()!)
+  return (c: number) => m.get(c) ?? '--other'
+}
+
 export const shareText = (period: string, url: string) => `${period}の YouTube 視聴履歴を分析しました #視聴履歴分析 ${url}`
 
 export function buildCardModel(
   kind: CardKind,
   s: Stats,
   ctx: Ctx,
-  opt: { hideNames: boolean; channel?: number },
+  opt: { hideNames: boolean; channel?: number; channels?: number[]; unit?: string },
 ): CardModel {
   // 1 枚のカードの中では、同じチャンネルには常に同じ記号を割り当てる
   const alias = new Map<number, string>()
@@ -125,6 +158,36 @@ export function buildCardModel(
       const all = `${monthJP(d.MI[0])}〜${monthJP(d.MI[d.MI.length - 1])}`
       // 同じ理由で「選んだチャンネルだけ」の絞り込みも効かない（scope の除外は効く）
       return { ...base, period: all, basis: basisOf(ctx, false), heading: '初回視聴の記録', subject: name(c), facts }
+    }
+    // compare と ranking は選んだチャンネルを直接数える（「選んだチャンネルだけで集計」の絞り込みとは別の選択なので、それには左右されない）
+    case 'compare': {
+      const { panels } = compareChannels(ctx, opt.channels ?? [])
+      const color = pickColors(opt.channels ?? [], ctx)
+      const cols = panels.map((p) => ({
+        label: name(p.c),
+        color: color(p.c),
+        facts: [
+          { k: '視聴回数', v: fmt(p.n), u: '回' },
+          { k: '見た日数', v: fmt(p.days), u: '日' },
+          { k: '見た動画', v: fmt(p.videos), u: '本' },
+          { k: 'よく見る時間帯', v: p.n ? hourJP(argmax(p.hours)) : '—' },
+          { k: 'いちばん見た月', v: p.pkM >= 0 ? monthJP(p.pkM) : '—' },
+        ],
+      }))
+      return { ...base, basis: basisOf(ctx, false), heading: 'チャンネル比較', cols }
+    }
+    case 'ranking': {
+      const chs = opt.channels ?? []
+      const { panels } = compareChannels(ctx, chs)
+      const ranked = panels.filter((p) => p.n > 0).sort((a, b) => b.n - a.n || a.c - b.c)
+      const color = pickColors(ranked.slice(0, RANKING_ROWS).map((p) => p.c), ctx)
+      return {
+        ...base,
+        basis: basisOf(ctx, false),
+        heading: `よく見たチャンネル Top ${Math.min(RANKING_ROWS, ranked.length)}`,
+        subject: opt.unit ? `${opt.unit} ${chs.length} チャンネルの中で` : `選んだ ${chs.length} チャンネルの中で`,
+        rows: ranked.slice(0, RANKING_ROWS).map((p) => ({ label: name(p.c), n: p.n, color: color(p.c) })),
+      }
     }
   }
 }

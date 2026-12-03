@@ -1,13 +1,23 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { topK } from '../../core/derive'
 import { fmt } from '../../core/format'
 import type { Stats } from '../../core/stats'
 import { MAX_SEL, useResult } from '../../composables/useFilter'
+import { unitFor, watchedUnits } from '../../core/stats/units'
 import SectionHead from '../ui/SectionHead.vue'
+import UnitButtons from './UnitButtons.vue'
 
 const props = defineProps<{ s: Stats }>()
-const { f, toggleSel, clearSel, setFilterOnly, chName } = useResult()
+const { ds, g, f, toggleSel, clearSel, selectMany, setFilterOnly, chName } = useResult()
+
+// 全員見ているグループは、ボタン 1 つでメンバーをまとめて選べる
+const active = computed(() => unitFor(f.sel, watchedUnits(ds).map((u) => ({ ...u, chs: u.chs.filter((c) => g.value.chTotal[c] > 0) }))))
+const skipped = ref(0)
+function pickUnit(chs: number[], _name: string, n: number) {
+  selectMany(chs)
+  skipped.value = n
+}
 
 // 選んだ期間の上位 20 件に、選択中だが上位 20 に入っていないものを加える
 const list = computed(() => {
@@ -19,6 +29,8 @@ const list = computed(() => {
 <template>
   <section id="pick" aria-labelledby="h-pick">
     <SectionHead id="h-pick" title="チャンネルを選ぶ" :sub="`選んだ期間の上位 20 チャンネルから最大 ${MAX_SEL} つまで。選ぶと下に比較が表示されます`" />
+    <UnitButtons class="units" :max="MAX_SEL" :active="active" @pick="pickUnit" />
+    <p v-if="skipped" class="skip">{{ skipped }} チャンネルは集計の対象外（見た回数が少ない、など）なので選んでいません。</p>
     <div class="picker">
       <button
         v-for="c in list"
@@ -40,12 +52,20 @@ const list = computed(() => {
         <input type="checkbox" :checked="f.filterOnly" @change="setFilterOnly(($event.target as HTMLInputElement).checked)" />
         選んだチャンネルだけでページ全体を集計する
       </label>
-      <button type="button" class="ghost" :disabled="!f.sel.length" @click="clearSel">選択をクリア</button>
+      <button type="button" class="ghost" :disabled="!f.sel.length" @click="((skipped = 0), clearSel())">選択をクリア</button>
     </div>
   </section>
 </template>
 
 <style scoped>
+.units {
+  margin-bottom: 10px;
+}
+.skip {
+  margin: -4px 0 10px;
+  font-size: 12.5px;
+  color: var(--text-tertiary);
+}
 .picker {
   display: flex;
   flex-wrap: wrap;

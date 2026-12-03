@@ -54,6 +54,11 @@ export function useFilter(ds: Dataset, d: Derived = derive(ds)) {
     f.sel.splice(0)
     f.slot.clear()
   }
+  /** 選択をまとめて置き換える（グループをまとめて選ぶ）。MAX_SEL を超える分は入れない */
+  function selectMany(cs: number[]) {
+    clearSel()
+    for (const c of cs) toggleSel(c)
+  }
   function setFilterOnly(b: boolean) {
     f.filterOnly = b
   }
@@ -95,6 +100,7 @@ export function useFilter(ds: Dataset, d: Derived = derive(ds)) {
     allYears,
     toggleSel,
     clearSel,
+    selectMany,
     setFilterOnly,
     colorOf,
     chName,

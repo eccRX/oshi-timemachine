@@ -35,7 +35,7 @@ export const siteUrl = () => (import.meta.env.VITE_SITE_URL as string | undefine
 
 /** フォントは unicode-range の切片で読み込まれる：描く文字を先にすべて読み込んでおかないと、canvas はシステムの既定フォントで描いてしまう */
 async function loadFonts(m: CardModel) {
-  const text = [SITE, m.heading, m.period, m.subject ?? '', m.basis ?? '', 'ファイルはブラウザの中だけで集計', ...m.facts.flatMap((f) => [f.k, f.v, f.u ?? '']), ...m.rows.map((r) => r.label), WDS.join(''), 'abcdefghijklmnopqrstuvwxyz.-:/', '0123456789,回日時台、〜年月①②③④⑤'].join('')
+  const text = [SITE, m.heading, m.period, m.subject ?? '', m.basis ?? '', 'ファイルはブラウザの中だけで集計', ...m.facts.flatMap((f) => [f.k, f.v, f.u ?? '']), ...m.rows.map((r) => r.label), ...(m.cols ?? []).flatMap((col) => [col.label, ...col.facts.flatMap((f) => [f.k, f.v, f.u ?? ''])]), WDS.join(''), 'abcdefghijklmnopqrstuvwxyz.-:/', '0123456789,回日時台、〜年月①②③④⑤'].join('')
   const specs = [sans(400, 20), sans(700, 20), sans(900, 20), dot(20)]
   await Promise.all(specs.map((s) => document.fonts.load(s, text)))
 }
@@ -45,6 +45,13 @@ function fit(c: CanvasRenderingContext2D, s: string, max: number) {
   let t = s
   while (t.length > 1 && c.measureText(t + '…').width > max) t = t.slice(0, -1)
   return t + '…'
+}
+
+/** チャンネル名：入りきらないときは「日本語名 / English」「日本語名 -English-」の前半だけにしてから切り詰める */
+function nameFit(c: CanvasRenderingContext2D, s: string, max: number) {
+  if (c.measureText(s).width <= max) return s
+  const head = s.split(/\s*[/／|｜]\s*|\s+-/)[0].trim()
+  return fit(c, head && head !== s ? head : s, max)
 }
 
 function text(c: CanvasRenderingContext2D, s: string, x: number, y: number, font: string, color: string, align: CanvasTextAlign = 'left', max?: number) {
@@ -115,15 +122,16 @@ function frame(c: CanvasRenderingContext2D, m: CardModel, p: Pal, url: string) {
   } else text(c, 'ファイルはブラウザの中だけで集計', X0, 640, sans(400, 17), p.ink3, 'left', max)
 }
 
-function bars(c: CanvasRenderingContext2D, m: CardModel, p: Pal, x: number, y: number, w: number, rowH: number) {
-  const mx = Math.max(1, ...m.rows.map((r) => r.n))
+function bars(c: CanvasRenderingContext2D, m: CardModel, p: Pal, x: number, y: number, w: number, rowH: number, from = 0, mx = Math.max(1, ...m.rows.map((r) => r.n))) {
   m.rows.forEach((r, k) => {
     const yy = y + k * rowH
-    text(c, String(k + 1), x, yy + 26, dot(26), p.ink3)
+    const rank = String(from + k + 1)
+    text(c, rank, x, yy + 26, dot(26), p.ink3)
     text(c, fmt(r.n), x + w, yy + 26, dot(24), p.ink, 'right')
     c.font = dot(24)
     const nw = c.measureText(fmt(r.n)).width
-    text(c, r.label, x + 40, yy + 26, sans(700, 26), p.ink, 'left', w - 40 - nw - 20)
+    c.font = sans(700, 26)
+    text(c, nameFit(c, r.label, w - 40 - nw - 20), x + 40, yy + 26, sans(700, 26), p.ink)
     const bw = w - 40
     c.fillStyle = p.track
     c.fillRect(x + 40, yy + 40, bw, 8)
@@ -139,6 +147,41 @@ function facts(c: CanvasRenderingContext2D, m: CardModel, p: Pal, x: number, y: 
     text(c, f.k, fx, fy, sans(700, 20), p.ink2)
     valueWithUnit(c, f.v, f.u, fx, fy + px + 14, px, p, colW - (f.u ? 70 : 20))
   })
+}
+
+/** compare：1 チャンネル 1 列。2 つのときは列が広いので、項目を 2 段組みにする */
+function columns(c: CanvasRenderingContext2D, m: CardModel, p: Pal) {
+  const cols = m.cols ?? []
+  if (!cols.length) return
+  const gap = 32
+  const cw = (X1 - X0 - gap * (cols.length - 1)) / cols.length
+  const sub = cols.length <= 2 ? 2 : 1
+  const px = cols.length <= 2 ? 40 : 30
+  const rowH = sub === 2 ? 96 : 60
+  cols.forEach((col, k) => {
+    const x = X0 + k * (cw + gap)
+    c.fillStyle = p.s[col.color] ?? p.s['--other']
+    c.fillRect(x, 214, cw, 8)
+    c.font = sans(900, 28)
+    text(c, nameFit(c, col.label, cw), x, 260, sans(900, 28), p.ink)
+    col.facts.forEach((f, j) => {
+      const fx = x + (j % sub) * (cw / sub)
+      const fy = 300 + Math.floor(j / sub) * rowH
+      text(c, f.k, fx, fy, sans(700, 16), p.ink2)
+      valueWithUnit(c, f.v, f.u, fx, fy + px + 6, px, p, cw / sub - (f.u ? 50 : 12))
+    })
+  })
+}
+
+/** ranking：6 位以下があれば 2 段組み。棒の長さは全体の 1 位を基準にそろえる */
+function ranking(c: CanvasRenderingContext2D, m: CardModel, p: Pal) {
+  c.font = sans(700, 24)
+  text(c, fit(c, m.subject ?? '', 520), X1, 186, sans(700, 24), p.ink2, 'right')
+  const mx = Math.max(1, ...m.rows.map((r) => r.n))
+  if (m.rows.length <= 5) return bars(c, m, p, X0, 226, X1 - X0, 72, 0, mx)
+  const w = (X1 - X0 - 56) / 2
+  bars(c, { ...m, rows: m.rows.slice(0, 5) }, p, X0, 232, w, 70, 0, mx)
+  bars(c, { ...m, rows: m.rows.slice(5) }, p, X0 + w + 56, 232, w, 70, 5, mx)
 }
 
 function heat(c: CanvasRenderingContext2D, m: CardModel, p: Pal) {
@@ -180,6 +223,12 @@ export async function drawCard(canvas: HTMLCanvasElement, m: CardModel, theme: '
       break
     case 'rhythm':
       heat(c, m, p)
+      break
+    case 'compare':
+      columns(c, m, p)
+      break
+    case 'ranking':
+      ranking(c, m, p)
       break
     case 'encounter':
       text(c, m.subject ?? '', X0, 290, sans(900, 52), p.ink, 'left', X1 - X0)

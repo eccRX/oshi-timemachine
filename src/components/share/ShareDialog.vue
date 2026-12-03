@@ -8,15 +8,18 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import type { Stats } from '../../core/stats'
 import { topK } from '../../core/derive'
+import { unitFor, watchedUnits } from '../../core/stats/units'
+import { fmt } from '../../core/format'
 import { useResult } from '../../composables/useFilter'
 import { useTheme } from '../../composables/useTheme'
-import { CARD_KINDS, buildCardModel, periodLabel, shareText, type CardKind } from './cards'
+import UnitButtons from '../result/UnitButtons.vue'
+import { CARD_KINDS, PICK_RANGE, buildCardModel, periodLabel, shareText, type CardKind } from './cards'
 import { drawCard, siteUrl } from './draw'
 import { createLatest } from './latest'
 
 const props = defineProps<{ s: Stats }>()
 const open = defineModel<boolean>({ required: true })
-const { f, ctx, chName } = useResult()
+const { ds, f, g, ctx, chName } = useResult()
 const { isDark } = useTheme()
 
 const kind = ref<CardKind>('year')
@@ -28,12 +31,54 @@ const channels = computed(() => {
 })
 const channel = ref<number>(f.sel[0] ?? props.s.topCh[0])
 
+// compare／ranking で並べるチャンネル（カードの種類ごとに別々に持つ）
+const range = computed(() => PICK_RANGE[kind.value])
+const countable = (c: number) => g.value.chTotal[c] > 0
+const usable = computed(() => watchedUnits(ds).map((u) => ({ ...u, chs: u.chs.filter(countable) })))
+const firstUnit = usable.value.find((u) => u.chs.length >= 2)
+const firstFull = firstUnit && watchedUnits(ds).find((u) => u.name === firstUnit.name)
+const picks = ref<Partial<Record<CardKind, number[]>>>({
+  compare: f.sel.length >= 2 ? f.sel.slice(0, 4) : props.s.topCh.slice(0, 3),
+  ranking: firstUnit ? [...firstUnit.chs] : f.sel.length >= 2 ? [...f.sel] : props.s.topCh.slice(0, 10),
+})
+const cur = computed(() => picks.value[kind.value] ?? [])
+const unit = computed(() => unitFor(cur.value, usable.value))
+/** グループで選んだときに、集計の対象外で入れられなかったメンバーの数（カードの種類ごと） */
+const skippedBy = ref<Partial<Record<CardKind, number>>>({ ranking: firstUnit && firstFull ? firstFull.chs.length - firstUnit.chs.length : 0 })
+const skipped = computed(() => skippedBy.value[kind.value] ?? 0)
+const ready = computed(() => !range.value || cur.value.length >= range.value.min)
+const pickList = computed(() => {
+  const top = topK(props.s.cc, 20)
+  return [...top, ...cur.value.filter((c) => !top.includes(c))]
+})
+function togglePick(c: number) {
+  const a = [...cur.value]
+  const k = a.indexOf(c)
+  if (k >= 0) a.splice(k, 1)
+  else if (a.length < (range.value?.max ?? 0)) a.push(c)
+  picks.value[kind.value] = a
+  skippedBy.value[kind.value] = 0
+}
+function pickUnit(chs: number[], _name: string, n: number) {
+  picks.value[kind.value] = [...chs]
+  skippedBy.value[kind.value] = n
+}
+// ダイアログは結果ページと一緒に作られるので、開くたびにページで選んでいるチャンネルを比較の初期値にする
+watch(open, (v) => {
+  if (v && f.sel.length >= 2) {
+    picks.value.compare = f.sel.slice(0, 4)
+    skippedBy.value.compare = 0
+  }
+})
+
 const dlg = ref<HTMLDialogElement | null>(null)
 const canvas = ref<HTMLCanvasElement | null>(null)
 const blob = ref<Blob | null>(null)
 const busy = ref(false)
 
-const model = computed(() => buildCardModel(kind.value, props.s, ctx.value, { hideNames: hideNames.value, channel: channel.value }))
+const model = computed(() =>
+  buildCardModel(kind.value, props.s, ctx.value, { hideNames: hideNames.value, channel: channel.value, channels: cur.value, unit: unit.value }),
+)
 const text = computed(() => shareText(periodLabel(props.s), siteUrl()))
 const intent = computed(() => 'https://x.com/intent/post?text=' + encodeURIComponent(text.value))
 const fileName = computed(() => `oshi-timemachine-${kind.value}.png`)
@@ -140,6 +185,28 @@ onBeforeUnmount(() => URL.revokeObjectURL(url))
             <option v-for="c in channels" :key="c" :value="c">{{ chName(c) }}</option>
           </select>
         </label>
+        <div v-if="range" class="picks">
+          <p class="plab">
+            並べるチャンネル
+            <span>{{ range.max === Infinity ? `${range.min} チャンネル以上` : `${range.min}〜${range.max} チャンネル` }}（{{ cur.length }} 選択中）</span>
+            <button type="button" class="link" :disabled="!cur.length" @click="((picks[kind] = []), (skippedBy[kind] = 0))">選択を解除</button>
+          </p>
+          <UnitButtons :max="range.max" :active="unit" @pick="pickUnit" />
+          <p v-if="skipped" class="note">{{ skipped }} チャンネルは集計の対象外（見た回数が少ない、など）なので入れていません。</p>
+          <div class="pk-list">
+            <button
+              v-for="c in pickList"
+              :key="c"
+              type="button"
+              class="pk"
+              :aria-pressed="cur.includes(c)"
+              :disabled="!cur.includes(c) && cur.length >= range.max"
+              @click="togglePick(c)"
+            >
+              {{ chName(c) }}<small class="dot">{{ fmt(s.cc[c] ?? 0) }}</small>
+            </button>
+          </div>
+        </div>
         <div class="row">
           <label><input v-model="hideNames" type="checkbox" /> チャンネル名を隠す</label>
           <span class="th">
@@ -153,24 +220,25 @@ onBeforeUnmount(() => URL.revokeObjectURL(url))
       </div>
       <p class="note">動画のタイトルや日時は画像に入りません。日付は月単位までです。</p>
       <div class="act">
-        <button v-if="mode === 'share'" type="button" class="pri" :disabled="!blob || busy" @click="share">画像を共有する</button>
-        <button v-else-if="mode === 'copy'" type="button" class="pri" :disabled="!blob || busy" @click="copyAndOpen">
+        <button v-if="mode === 'share'" type="button" class="pri" :disabled="!blob || busy || !ready" @click="share">画像を共有する</button>
+        <button v-else-if="mode === 'copy'" type="button" class="pri" :disabled="!blob || busy || !ready" @click="copyAndOpen">
           画像をコピーして X を開く
         </button>
         <a
           v-else
-          :href="blob && !busy ? intent : undefined"
+          :href="blob && !busy && ready ? intent : undefined"
           target="_blank"
           rel="noopener"
-          :class="['pri', { off: !blob || busy }]"
-          :aria-disabled="!blob || busy"
+          :class="['pri', { off: !blob || busy || !ready }]"
+          :aria-disabled="!blob || busy || !ready"
           @click="download"
           >画像を保存して X を開く</a
         >
-        <button type="button" class="sec" :disabled="!blob || busy" @click="download">画像を保存</button>
+        <button type="button" class="sec" :disabled="!blob || busy || !ready" @click="download">画像を保存</button>
       </div>
       <p class="note" role="status">
-        <template v-if="mode === 'share'">共有先で X を選ぶと、画像つきの投稿画面が開きます。</template>
+        <template v-if="!ready">チャンネルを {{ range?.min }} つ以上選んでください。</template>
+        <template v-else-if="mode === 'share'">共有先で X を選ぶと、画像つきの投稿画面が開きます。</template>
         <template v-else-if="copied === 'blocked'">
           画像をコピーしました。<a :href="intent" target="_blank" rel="noopener">X の投稿画面を開く</a>と、投稿欄で Ctrl+V（Mac は ⌘V）で貼り付けられます。
         </template>
@@ -267,6 +335,75 @@ h2 {
 .th {
   display: inline-flex;
   gap: 12px;
+}
+.picks {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.plab {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.plab span {
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--text-tertiary);
+}
+.link {
+  margin-left: auto;
+  border: 0;
+  background: none;
+  padding: 0;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  text-decoration: underline;
+}
+.pk-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 168px;
+  overflow-y: auto;
+}
+.pk {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  max-width: 240px;
+  border: 1px solid var(--line);
+  background: var(--surface-1);
+  color: var(--text-primary);
+  border-radius: 999px;
+  padding: 3px 11px;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pk[aria-pressed='true'] {
+  border-color: var(--text-primary);
+  background: var(--text-primary);
+  color: var(--surface-1);
+}
+.pk[aria-pressed='true'] small {
+  color: inherit;
+  opacity: 0.75;
+}
+.pk:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.pk small {
+  font-size: 11px;
+  color: var(--text-tertiary);
 }
 select {
   border: 1px solid var(--line);

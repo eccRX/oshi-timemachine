@@ -30,7 +30,7 @@ pnpm build    # dist/ に出力
 ```
 
 - 環境変数 `VITE_SITE_URL` に公開 URL を設定すると、OG タグ・canonical・シェア画像の URL に使われます（未設定のときは相対 URL）。
-- 書き出しガイドのスクリーンショットは `src/assets/guide/step-<n>.(png|jpg|jpeg|webp)` に置くと、ビルド時に取り込まれます。スマホ用は `step-<n>-sp.*` を別に置けます。
+- 書き出しガイドのスクリーンショットは `src/assets/guide/<名前>.(png|jpg|jpeg|webp)` に置き、`TakeoutGuide.vue` の `STEPS` の `shots` で名前を指定します（ビルド時に取り込まれます）。スマホ用は `<名前>-sp.*` を別に置けます。個人情報が写っている部分は、置く前に必ず隠してください。
 - `tests/real/` は手元に実際の Takeout データ（`Takeout/`）があるときだけ動き、ふだんはスキップされます。
 
 ## 技術スタック

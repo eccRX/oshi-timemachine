@@ -1,11 +1,12 @@
 <script setup lang="ts">
 /*
   書き出しガイド：1 ステップを 1 駅にした路線図（上の乗車券の「発／着」と同じ表現）。メール待ちの区間は点線で描く。
-  スクリーンショット：src/assets/guide/step-<n>.(png|jpg|jpeg|webp) に置く。スマホ用は step-<n>-sp.* を別に置ける（幅 600px 以下で使用）。
-  build 時に import.meta.glob が取り込むので、コードの変更は不要。画像がないステップは dev では置き場所（入れるべきファイル名つき）を表示し、本番では何も出さない。
+  スクリーンショット：src/assets/guide/<file>.(png|jpg|jpeg|webp) に置き、STEPS の shots で名前を指定する（同じ画像を複数の手順で使ってよい）。
+  スマホ用は <file>-sp.* を別に置ける（幅 600px 以下で使用）。画像がないものは dev では置き場所を表示し、本番では何も出さない。
+  画像には押す場所の枠と、1 つの手順で 2 か所押すときは順番の番号を描き込んである（個人情報はモザイク済み）。
   ボタン名は Google の日本語 UI と公式ヘルプ（support.google.com/accounts/answer/3024190?hl=ja）に合わせている。UI が変わったら確認し直すこと。
 */
-const files = import.meta.glob<string>('../../assets/guide/step-*.{png,jpg,jpeg,webp}', {
+const files = import.meta.glob<string>('../../assets/guide/*.{png,jpg,jpeg,webp}', {
   eager: true,
   import: 'default',
   query: '?url',
@@ -13,13 +14,18 @@ const files = import.meta.glob<string>('../../assets/guide/step-*.{png,jpg,jpeg,
 const byName = new Map(Object.entries(files).map(([p, url]) => [p.split('/').pop()!.replace(/\.\w+$/, ''), url]))
 const DEV = import.meta.env.DEV
 
+interface Shot {
+  /** src/assets/guide/ のファイル名（拡張子なし） */
+  file: string
+  alt: string
+}
 interface Step {
   title: string
   /** 「」で囲んだ部分は画面上のボタン名として太字にする */
   body: string
   note?: string
-  /** スクリーンショットの代替テキスト。ないステップには画像を置かない */
-  shot?: string
+  /** 押す順に並べる */
+  shots?: Shot[]
   link?: { href: string; text: string }
   /** この駅のあとは待ち時間：路線を点線にする */
   wait?: string
@@ -27,31 +33,53 @@ interface Step {
 
 const STEPS: Step[] = [
   {
-    title: 'Google データ エクスポートを開く',
-    body: '視聴履歴を見たい Google アカウントでログインした状態で開きます。Google アカウントの管理画面からもたどれますが、このリンクが近道です。',
+    title: 'Google アカウントを開く',
+    body: 'YouTube の右上にある自分のアイコンを押し、「Google アカウント」を押します。視聴履歴を見たいアカウントでログインしているか確認してください。',
+    note: 'スマホの YouTube アプリから始める場合や近道したい場合は、ブラウザで下のリンクを開くと手順 4 の画面に直接進めます。',
+    shots: [{ file: 'account-menu', alt: 'アイコンを押すと出るメニューの「Google アカウント」' }],
     link: { href: 'https://takeout.google.com/', text: 'takeout.google.com' },
   },
   {
+    title: '「データとプライバシー」を開く',
+    body: 'Google アカウントの画面で、左のメニューにある「データとプライバシー」を押します。',
+    note: 'スマホでは、画面の上に横並びになったタブの中にあります。',
+    shots: [{ file: 'account-nav', alt: 'Google アカウントのメニューの「データとプライバシー」' }],
+  },
+  {
+    title: '「データをダウンロード」を押す',
+    body: 'ページを下のほうまでスクロールし、「ツール」の欄にある「データをダウンロード」を押します。',
+    shots: [{ file: 'account-download', alt: 'ツールの欄の「データをダウンロード」' }],
+  },
+  {
     title: 'YouTube だけを選ぶ',
-    body: '最初はほとんどのサービスにチェックが入っています。「選択をすべて解除」を押してから、一覧の下のほうにある「YouTube と YouTube Music」にだけチェックを入れます。',
-    shot: 'サービス一覧で「YouTube と YouTube Music」だけにチェックが入っている画面',
+    body: '最初はすべてのサービスにチェックが入っています。「選択をすべて解除」を押してから、一覧の下のほうにある「YouTube と YouTube Music」にだけチェックを入れます。',
+    shots: [
+      { file: 'export-deselect', alt: '① 新しいエクスポートの作成の「選択をすべて解除」' },
+      { file: 'export-youtube-check', alt: '② 「YouTube と YouTube Music」のチェックボックス' },
+    ],
   },
   {
     title: '中身を「履歴」だけにする',
     body: '「YouTube と YouTube Music」の欄にある「YouTube のすべてのデータが含まれます」を押し、出てきた一覧で「履歴」以外のチェックを外して「OK」を押します。',
     note: 'アップロードした動画などまで含めると、ファイルが大きくなり時間もかかります。',
-    shot: '含めるデータの一覧で「履歴」だけにチェックが入っている画面',
+    shots: [
+      { file: 'export-youtube-content', alt: '① 「YouTube のすべてのデータが含まれます」のボタン' },
+      { file: 'export-history-only', alt: '② 「履歴」だけにチェックが入っている一覧' },
+    ],
   },
   {
     title: '履歴の形式を JSON にする（おすすめ）',
     body: '同じ欄の「複数の形式」を押し、「履歴」の形式を HTML から JSON に変えて「OK」を押します。',
     note: 'HTML のままでも読み込めます。JSON のほうがファイルが半分以下の大きさになり、読み込みも速くなります。',
-    shot: '形式の設定で「履歴」が JSON になっている画面',
+    shots: [
+      { file: 'export-youtube-format', alt: '① 「複数の形式」のボタン' },
+      { file: 'export-history-json', alt: '② 形式の設定で「履歴」を JSON にしたところ' },
+    ],
   },
   {
     title: '書き出しをリクエストする',
     body: 'ページ下の「次のステップ」を押します。配信方法は「ダウンロード リンクをメールで送信」、「1 回限りのアーカイブ」、ファイル形式は「.zip」のまま、「エクスポートを作成」を押します。',
-    shot: '配信方法とファイル形式を選び、「エクスポートを作成」を押す画面',
+    shots: [{ file: 'export-next', alt: 'サービス一覧のいちばん下の「次のステップ」' }],
   },
   {
     title: 'メールが届くのを待つ',
@@ -63,26 +91,22 @@ const STEPS: Step[] = [
     title: 'ファイルをダウンロードする',
     body: 'メールの「アーカイブをダウンロード」を押します。本人確認のため、Google アカウントのパスワードをもう一度聞かれることがあります。',
     note: 'リンクの有効期限は約 7 日、ダウンロードできるのは 5 回までです。',
-    shot: 'メールの「アーカイブをダウンロード」ボタン',
+    shots: [{ file: 'mail-download', alt: 'メールの「アーカイブをダウンロード」ボタン' }],
   },
   {
     title: '展開して、ここで読み込む',
     body: 'ダウンロードした zip を展開し、「Takeout」→「YouTube と YouTube Music」→「履歴」の順に開いて、watch-history.json（または watch-history.html）を乗車券に入れます。',
     note: 'スマホでは、iPhone は「ファイル」アプリで zip をタップ、Android は「Files by Google」などで zip を開いて展開できます。',
-    shot: '展開したフォルダの中の watch-history.json',
+    shots: [{ file: 'folder', alt: '展開したフォルダの中の watch-history.json' }],
     link: { href: '#ticket', text: '乗車券へ戻る' },
   },
 ]
 
 const steps = STEPS.map((s, i) => {
-  const n = i + 1
-  return {
-    ...s,
-    n,
-    parts: s.body.split(/(「[^」]+」)/).filter(Boolean),
-    pc: byName.get(`step-${n}`),
-    sp: byName.get(`step-${n}-sp`),
-  }
+  const shots = (s.shots ?? [])
+    .map((x) => ({ ...x, pc: byName.get(x.file), sp: byName.get(`${x.file}-sp`) }))
+    .filter((x) => x.pc || DEV)
+  return { ...s, n: i + 1, parts: s.body.split(/(「[^」]+」)/).filter(Boolean), shots }
 })
 </script>
 
@@ -94,7 +118,7 @@ const steps = STEPS.map((s, i) => {
     </p>
 
     <ol class="line">
-      <li v-for="s in steps" :key="s.n" class="stop" :class="{ wait: s.wait, shot: s.shot && (s.pc || DEV) }">
+      <li v-for="s in steps" :key="s.n" class="stop" :class="{ wait: s.wait }">
         <span class="num dot" aria-hidden="true">{{ s.n }}</span>
         <div class="text">
           <h3>{{ s.title }}</h3>
@@ -114,16 +138,24 @@ const steps = STEPS.map((s, i) => {
           </p>
           <p v-if="s.wait" class="waitlabel dot">{{ s.wait }}</p>
         </div>
-        <figure v-if="s.shot && s.pc" class="pic">
-          <picture>
-            <source v-if="s.sp" media="(max-width: 600px)" :srcset="s.sp" />
-            <img :src="s.pc" :alt="s.shot" loading="lazy" decoding="async" />
-          </picture>
-        </figure>
-        <div v-else-if="s.shot && DEV" class="pic slot">
-          <span>スクリーンショット未配置</span>
-          <code>src/assets/guide/step-{{ s.n }}.png</code>
-          <span class="alt">{{ s.shot }}</span>
+        <div v-if="s.shots.length" class="pics">
+          <template v-for="x in s.shots" :key="x.file">
+            <figure v-if="x.pc" class="pic">
+              <!-- 1.5x：スクリーンショットの文字が本文と同じくらいの大きさで表示される密度。
+                   スマホでは縮んで字が小さくなるので、押すと原寸で開けるようにする -->
+              <a :href="x.pc" target="_blank" rel="noopener">
+                <picture>
+                  <source v-if="x.sp" media="(max-width: 600px)" :srcset="`${x.sp} 1.5x`" />
+                  <img :src="x.pc" :srcset="`${x.pc} 1.5x`" :alt="x.alt" loading="lazy" decoding="async" />
+                </picture>
+              </a>
+            </figure>
+            <div v-else class="pic slot">
+              <span>スクリーンショット未配置</span>
+              <code>src/assets/guide/{{ x.file }}.png</code>
+              <span class="alt">{{ x.alt }}</span>
+            </div>
+          </template>
         </div>
       </li>
     </ol>
@@ -248,20 +280,28 @@ h3 {
   color: var(--text-tertiary);
 }
 
-/* スクリーンショット：狭い画面では本文の下、広い画面では右に並べる */
-.pic {
+/* スクリーンショット：本文の下に押す順で縦に並べる。横幅の広い画面の切り抜きが多いので、横並びにすると文字が読めない */
+.pics {
   grid-column: 2;
-  margin: 12px 0 0;
-  max-width: 460px;
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  margin-top: 12px;
+  max-width: 600px;
+}
+.pic {
+  margin: 0;
+  max-width: 100%;
 }
 .pic img {
   display: block;
-  width: 100%;
+  max-width: 100%;
   height: auto;
   border: 1px solid var(--line);
   border-radius: 6px;
 }
 .slot {
+  width: min(100%, 400px);
   display: grid;
   gap: 4px;
   place-content: center;
@@ -280,17 +320,6 @@ h3 {
 .slot .alt {
   font-size: 12px;
 }
-@media (min-width: 860px) {
-  .stop.shot {
-    grid-template-columns: var(--dot) minmax(0, 1fr) minmax(0, 400px);
-  }
-  .stop.shot .pic {
-    grid-column: 3;
-    grid-row: 1;
-    margin: 4px 0 0;
-  }
-}
-
 .trouble {
   margin-top: 8px;
   padding: 16px 18px;

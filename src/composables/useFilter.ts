@@ -15,9 +15,9 @@ export function useFilter(ds: Dataset, d: Derived = derive(ds)) {
   const gCache = new Map<string, GlobalIndex>()
   /** scope ごとの索引（組み合わせは 4 通りなので作ったものは取っておく） */
   function indexFor(sc: Scope): GlobalIndex {
-    const key = `${sc.shorts}/${sc.minor}`
+    const key = `${sc.shorts}/${sc.minViews}`
     let x = gCache.get(key)
-    if (!x) gCache.set(key, (x = buildGlobalIndex(ds, d, { shorts: sc.shorts, minor: sc.minor })))
+    if (!x) gCache.set(key, (x = buildGlobalIndex(ds, d, { shorts: sc.shorts, minViews: sc.minViews })))
     return x
   }
   const g = computed<GlobalIndex>(() => indexFor(scope))
@@ -57,8 +57,8 @@ export function useFilter(ds: Dataset, d: Derived = derive(ds)) {
   function setFilterOnly(b: boolean) {
     f.filterOnly = b
   }
-  function setScope(k: keyof Scope, b: boolean) {
-    scope[k] = b
+  function setScope<K extends keyof Scope>(k: K, v: Scope[K]) {
+    scope[k] = v
     // 除外したチャンネルが選択に残っていると、比較欄が空のまま残る
     for (const c of [...f.sel]) if (g.value.chTotal[c] === 0) toggleSel(c)
   }

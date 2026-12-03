@@ -2,16 +2,21 @@
 import { computed } from 'vue'
 import type { Stats } from '../../core/stats'
 import { fmt } from '../../core/format'
+import { useResult } from '../../composables/useFilter'
 
 const props = defineProps<{ s: Stats }>()
+const { scope } = useResult()
 
 const diff = (a: number, b: number, y: number) => (b ? `${y}年比 ${a >= b ? '+' : ''}${(((a - b) / b) * 100).toFixed(0)}%` : '')
+// 少ないチャンネルを除いていると、全期間では「1 回だけ」が必ず 0 になる。そのときは何を数えているかを書く
+const oneNote = (n: number) =>
+  n === 0 && scope.minViews > 1 ? `${scope.minViews} 回以上見たチャンネル` : `1回だけ見たのは ${fmt(n)} 個`
 const tiles = computed(() => {
   const s = props.s
   return [
     { k: '視聴回数', v: fmt(s.total), d: s.prev ? diff(s.total, s.prev.total, s.prev.y) : '動画と YouTube Music の合計' },
     { k: '見た動画の数', v: fmt(s.videos), d: `1本あたり平均 ${(s.total / Math.max(1, s.videos)).toFixed(1)} 回` },
-    { k: 'チャンネル数', v: fmt(s.channels), d: s.prev ? diff(s.channels, s.prev.channels, s.prev.y) : `1回だけ見たのは ${fmt(s.oneTimers)} 個` },
+    { k: 'チャンネル数', v: fmt(s.channels), d: s.prev ? diff(s.channels, s.prev.channels, s.prev.y) : oneNote(s.oneTimers) },
     { k: '視聴した日', v: fmt(s.activeDays), d: `${fmt(s.spanDays)} 日中` },
     { k: '1日あたり', v: s.perDay.toFixed(1), d: '回／日' },
   ]

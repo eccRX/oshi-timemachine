@@ -17,13 +17,14 @@ export interface Derived {
 export interface Scope {
   /** タイトルに #shorts が付いた動画 */
   shorts: boolean
-  /** 全期間の視聴が MIN_CH_VIEWS 回未満のチャンネル */
-  minor: boolean
+  /** 全期間の視聴がこの回数未満のチャンネルを除く。0 = 除かない */
+  minViews: number
 }
-export const MIN_CH_VIEWS = 10
-/** 画面の初期状態：ショートと、ほとんど見ていないチャンネルは除く */
-export const DEFAULT_SCOPE: Scope = { shorts: false, minor: false }
-const ALL: Scope = { shorts: true, minor: true }
+/** 画面で選べるしきい値（0 = 除かない） */
+export const MIN_VIEWS_CHOICES = [0, 3, 5, 10] as const
+/** 画面の初期状態：ショートと、10 回未満しか見ていないチャンネルは除く */
+export const DEFAULT_SCOPE: Scope = { shorts: false, minViews: 10 }
+const ALL: Scope = { shorts: true, minViews: 0 }
 
 /**
  * 全期間のチャンネル別インデックス。scope で除いた記録は inc = 0 になり、以降のすべての集計から消える。
@@ -94,9 +95,9 @@ export function buildGlobalIndex(ds: Dataset, d: Derived, scope: Scope = ALL): G
   for (let i = 0; i < n; i++) if (inc[i] && ds.c[i] >= 0) chTotal[ds.c[i]]++
   let minorChannels = 0
   let minorViews = 0
-  if (!scope.minor) {
+  if (scope.minViews > 0) {
     for (let c = 0; c < nch; c++) {
-      if (chTotal[c] === 0 || chTotal[c] >= MIN_CH_VIEWS) continue
+      if (chTotal[c] === 0 || chTotal[c] >= scope.minViews) continue
       minorChannels++
       minorViews += chTotal[c]
       chTotal[c] = 0

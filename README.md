@@ -36,3 +36,7 @@ pnpm build    # dist/ に出力
 ## 技術スタック
 
 Vue 3、TypeScript、Vite、Tailwind CSS、Vitest。Vercel にデプロイしています。
+
+## ライセンス
+
+[MIT](LICENSE)

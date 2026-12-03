@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { computeAll, type Stats } from '../../src/core/stats'
-import { buildCardModel, shareText } from '../../src/components/share/cards'
+import { PICK_RANGE, buildCardModel, shareText } from '../../src/components/share/cards'
 import { chIndex, ctxOf, makeDataset, type Spec } from '../helpers/makeDataset'
 
 // チャンネル 6 つ・2 年にまたがるデータで、Top5 の順位が決まるようにする
@@ -215,6 +215,41 @@ describe('buildCardModel: replays（選んだチャンネルのよく見返し�
   it('keeps clock times and dates out', () => {
     const json = JSON.stringify(buildCardModel('replays', sR, cR, { hideNames: false, channels: [P, Q] }))
     expect(json).not.toMatch(/\d{1,2}:\d{2}/)
+  })
+
+  describe('replaysBy（チャンネルごとに並べる）', () => {
+    it('gives each chosen channel its own column with its videos watched 2+ times, in pick order', () => {
+      const m = buildCardModel('replaysBy', sR, cR, { hideNames: false, channels: [Q, P] })
+      expect(m.cols?.map((c) => [c.label, c.rows?.map((r) => [r.label, r.n])])).toEqual([
+        ['Q', [['q1 の歌', 4]]],
+        ['P', [['p1 の歌', 5], ['p2 の歌', 3]]],
+      ])
+      expect(m.cols?.[0].color).not.toBe(m.cols?.[1].color)
+      expect(m.heading).toBe('よく見返した動画')
+      expect(m.subject).toBe('チャンネルごとの Top 5')
+      expect(m.rows).toEqual([])
+    })
+
+    it('keeps at most 5 videos per channel', () => {
+      const many: Spec[] = []
+      for (let k = 0; k < 7; k++) for (let i = 0; i < 2 + k; i++) many.push({ at: `2024-07-${String(k + 1).padStart(2, '0')} ${10 + i}:00`, ch: 'S', v: `s${k}`, title: `s${k}` })
+      many.push({ at: '2024-08-01 10:00', ch: 'T', v: 't0' }, { at: '2024-08-02 10:00', ch: 'T', v: 't0' })
+      const d2 = makeDataset(many)
+      const c2 = ctxOf(d2)
+      const m = buildCardModel('replaysBy', computeAll(c2) as Stats, c2, { hideNames: false, channels: [chIndex(d2, 'S'), chIndex(d2, 'T')] })
+      expect(m.cols?.[0].rows?.map((r) => r.label)).toEqual(['s6', 's5', 's4', 's3', 's2'])
+    })
+
+    it('hides channel names and titles when hideNames', () => {
+      const m = buildCardModel('replaysBy', sR, cR, { hideNames: true, channels: [P, Q] })
+      expect(m.cols?.map((c) => c.label)).toEqual(['チャンネル①', 'チャンネル②'])
+      expect(m.cols?.flatMap((c) => c.rows?.map((r) => r.label))).toEqual(['動画①', '動画②', '動画③'])
+      expect(JSON.stringify(m)).not.toContain('の歌')
+    })
+
+    it('allows 2 to 3 channels, the width that keeps two-line titles readable', () => {
+      expect(PICK_RANGE.replaysBy).toEqual({ min: 2, max: 3 })
+    })
   })
 })
 

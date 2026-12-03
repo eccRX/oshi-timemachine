@@ -30,9 +30,12 @@ const channels = computed(() => {
   return [...f.sel.filter((c) => !top.includes(c)), ...top]
 })
 const channel = ref<number>(f.sel[0] ?? props.s.topCh[0])
+/** よく見返した動画の並べ方：まとめて 1 つの順位にするか、チャンネルごとの列にするか（列のほうは replaysBy） */
+const split = ref(false)
+const ck = computed<CardKind>(() => (kind.value === 'replays' && split.value ? 'replaysBy' : kind.value))
 
-// compare／ranking で並べるチャンネル（カードの種類ごとに別々に持つ）
-const range = computed(() => PICK_RANGE[kind.value])
+// compare／ranking／replays で並べるチャンネル（カードの種類ごとに別々に持つ）
+const range = computed(() => PICK_RANGE[ck.value])
 const countable = (c: number) => g.value.chTotal[c] > 0
 const usable = computed(() => watchedUnits(ds).map((u) => ({ ...u, chs: u.chs.filter(countable) })))
 const firstUnit = usable.value.find((u) => u.chs.length >= 2)
@@ -41,12 +44,13 @@ const picks = ref<Partial<Record<CardKind, number[]>>>({
   compare: f.sel.length >= 2 ? f.sel.slice(0, 4) : props.s.topCh.slice(0, 3),
   ranking: firstUnit ? [...firstUnit.chs] : f.sel.length >= 2 ? [...f.sel] : props.s.topCh.slice(0, 10),
   replays: f.sel.length ? f.sel.slice(0, 8) : props.s.topCh.slice(0, 1),
+  replaysBy: f.sel.length >= 2 ? f.sel.slice(0, 3) : props.s.topCh.slice(0, 2),
 })
-const cur = computed(() => picks.value[kind.value] ?? [])
+const cur = computed(() => picks.value[ck.value] ?? [])
 const unit = computed(() => unitFor(cur.value, usable.value))
 /** グループで選んだときに、集計の対象外で入れられなかったメンバーの数（カードの種類ごと） */
 const skippedBy = ref<Partial<Record<CardKind, number>>>({ ranking: firstUnit && firstFull ? firstFull.chs.length - firstUnit.chs.length : 0 })
-const skipped = computed(() => skippedBy.value[kind.value] ?? 0)
+const skipped = computed(() => skippedBy.value[ck.value] ?? 0)
 const ready = computed(() => !range.value || cur.value.length >= range.value.min)
 const pickList = computed(() => {
   const top = topK(props.s.cc, 20)
@@ -57,13 +61,20 @@ function togglePick(c: number) {
   const k = a.indexOf(c)
   if (k >= 0) a.splice(k, 1)
   else if (a.length < (range.value?.max ?? 0)) a.push(c)
-  picks.value[kind.value] = a
-  skippedBy.value[kind.value] = 0
+  picks.value[ck.value] = a
+  skippedBy.value[ck.value] = 0
 }
 function pickUnit(chs: number[], _name: string, n: number) {
-  picks.value[kind.value] = [...chs]
-  skippedBy.value[kind.value] = n
+  picks.value[ck.value] = [...chs]
+  skippedBy.value[ck.value] = n
 }
+// 並べ方を切り替えても、選んだチャンネルはできるだけ引き継ぐ（列は 3 つまで）
+watch(split, (on) => {
+  const from = picks.value[on ? 'replays' : 'replaysBy'] ?? []
+  if (on && from.length >= 2) picks.value.replaysBy = from.slice(0, 3)
+  if (!on && from.length) picks.value.replays = [...from]
+  skippedBy.value.replays = skippedBy.value.replaysBy = 0
+})
 // ダイアログは結果ページと一緒に作られるので、開くたびにページで選んでいるチャンネルを比較・見返した動画の初期値にする
 watch(open, (v) => {
   if (v && f.sel.length >= 2) {
@@ -74,6 +85,10 @@ watch(open, (v) => {
     picks.value.replays = f.sel.slice(0, 8)
     skippedBy.value.replays = 0
   }
+  if (v && f.sel.length >= 2) {
+    picks.value.replaysBy = f.sel.slice(0, 3)
+    skippedBy.value.replaysBy = 0
+  }
 })
 
 const dlg = ref<HTMLDialogElement | null>(null)
@@ -82,11 +97,11 @@ const blob = ref<Blob | null>(null)
 const busy = ref(false)
 
 const model = computed(() =>
-  buildCardModel(kind.value, props.s, ctx.value, { hideNames: hideNames.value, channel: channel.value, channels: cur.value, unit: unit.value }),
+  buildCardModel(ck.value, props.s, ctx.value, { hideNames: hideNames.value, channel: channel.value, channels: cur.value, unit: unit.value }),
 )
 const text = computed(() => shareText(periodLabel(props.s), siteUrl()))
 const intent = computed(() => 'https://x.com/intent/post?text=' + encodeURIComponent(text.value))
-const fileName = computed(() => `oshi-timemachine-${kind.value}.png`)
+const fileName = computed(() => `oshi-timemachine-${ck.value}.png`)
 const canShareFile = ref(false)
 const coarse = matchMedia('(pointer: coarse)').matches
 const canCopy = typeof ClipboardItem !== 'undefined' && !!navigator.clipboard?.write
@@ -184,6 +199,11 @@ onBeforeUnmount(() => URL.revokeObjectURL(url))
             <input v-model="kind" type="radio" name="kind" :value="k.kind" />{{ k.label }}
           </label>
         </fieldset>
+        <fieldset v-if="kind === 'replays'" class="kinds">
+          <legend>並べ方</legend>
+          <label :class="{ on: !split }"><input v-model="split" type="radio" name="split" :value="false" />まとめて Top 10</label>
+          <label :class="{ on: split }"><input v-model="split" type="radio" name="split" :value="true" />チャンネルごとに Top 5</label>
+        </fieldset>
         <label v-if="kind === 'encounter'" class="row">
           チャンネル
           <select v-model="channel">
@@ -194,7 +214,7 @@ onBeforeUnmount(() => URL.revokeObjectURL(url))
           <p class="plab">
             並べるチャンネル
             <span>{{ range.max === Infinity ? `${range.min} チャンネル以上` : `${range.min}〜${range.max} チャンネル` }}（{{ cur.length }} 選択中）</span>
-            <button type="button" class="link" :disabled="!cur.length" @click="((picks[kind] = []), (skippedBy[kind] = 0))">選択を解除</button>
+            <button type="button" class="link" :disabled="!cur.length" @click="((picks[ck] = []), (skippedBy[ck] = 0))">選択を解除</button>
           </p>
           <UnitButtons :max="range.max" :active="unit" @pick="pickUnit" />
           <p v-if="skipped" class="note">{{ skipped }} チャンネルは集計の対象外（見た回数が少ない、など）なので入れていません。</p>
@@ -213,7 +233,7 @@ onBeforeUnmount(() => URL.revokeObjectURL(url))
           </div>
         </div>
         <div class="row">
-          <label><input v-model="hideNames" type="checkbox" /> {{ HAS_TITLES.includes(kind) ? 'チャンネル名と動画タイトルを隠す' : 'チャンネル名を隠す' }}</label>
+          <label><input v-model="hideNames" type="checkbox" /> {{ HAS_TITLES.includes(ck) ? 'チャンネル名と動画タイトルを隠す' : 'チャンネル名を隠す' }}</label>
           <span class="th">
             <label><input v-model="theme" type="radio" name="th" value="light" /> ライト</label>
             <label><input v-model="theme" type="radio" name="th" value="dark" /> ダーク</label>
@@ -223,7 +243,7 @@ onBeforeUnmount(() => URL.revokeObjectURL(url))
       <div class="pv" :aria-busy="busy">
         <canvas ref="canvas" role="img" :aria-label="`${model.heading}（${model.period}）のシェア画像のプレビュー`" />
       </div>
-      <p v-if="HAS_TITLES.includes(kind) && !hideNames" class="note">この画像には動画のタイトルが入ります。日時は入りません。</p>
+      <p v-if="HAS_TITLES.includes(ck) && !hideNames" class="note">この画像には動画のタイトルが入ります。日時は入りません。</p>
       <p v-else class="note">動画のタイトルや日時は画像に入りません。日付は月単位までです。</p>
       <div class="act">
         <button v-if="mode === 'share'" type="button" class="pri" :disabled="!blob || busy || !ready" @click="share">画像を共有する</button>

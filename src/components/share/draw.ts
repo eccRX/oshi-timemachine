@@ -35,7 +35,7 @@ export const siteUrl = () => (import.meta.env.VITE_SITE_URL as string | undefine
 
 /** フォントは unicode-range の切片で読み込まれる：描く文字を先にすべて読み込んでおかないと、canvas はシステムの既定フォントで描いてしまう */
 async function loadFonts(m: CardModel) {
-  const text = [SITE, m.heading, m.period, m.subject ?? '', m.basis ?? '', 'ファイルはブラウザの中だけで集計', ...m.facts.flatMap((f) => [f.k, f.v, f.u ?? '']), ...m.rows.flatMap((r) => [r.label, r.sub ?? '']), ...(m.cols ?? []).flatMap((col) => [col.label, ...col.facts.flatMap((f) => [f.k, f.v, f.u ?? ''])]), WDS.join(''), 'abcdefghijklmnopqrstuvwxyz.-:/', '0123456789,回日時台、〜年月①②③④⑤'].join('')
+  const text = [SITE, m.heading, m.period, m.subject ?? '', m.basis ?? '', 'ファイルはブラウザの中だけで集計', ...m.facts.flatMap((f) => [f.k, f.v, f.u ?? '']), ...m.rows.flatMap((r) => [r.label, r.sub ?? '']), ...(m.cols ?? []).flatMap((col) => [col.label, ...col.facts.flatMap((f) => [f.k, f.v, f.u ?? '']), ...(col.rows ?? []).map((r) => r.label)]), WDS.join(''), 'abcdefghijklmnopqrstuvwxyz.-:/', '0123456789,回日時台、〜年月①②③④⑤'].join('')
   const specs = [sans(400, 20), sans(700, 20), sans(900, 20), dot(20)]
   await Promise.all(specs.map((s) => document.fonts.load(s, text)))
 }
@@ -220,6 +220,53 @@ function replays(c: CanvasRenderingContext2D, m: CardModel, p: Pal) {
   })
 }
 
+/** 2 行に折り返す（日本語は単語の区切りがないので文字単位）。2 行目に入りきらない分は「…」 */
+function wrap2(c: CanvasRenderingContext2D, s: string, max: number): string[] {
+  if (c.measureText(s).width <= max) return [s]
+  let k = 1
+  while (k < s.length && c.measureText(s.slice(0, k + 1)).width <= max) k++
+  // 英単語の途中で切らないよう、近くに空白があればそこで折り返す
+  const sp = s.lastIndexOf(' ', k)
+  if (sp > k * 0.6) k = sp + 1
+  return [s.slice(0, k).trimEnd(), fit(c, s.slice(k).trimStart(), max)]
+}
+
+/** replaysBy：1 チャンネル 1 列、各列に上位 5 本。タイトルは 2 行まで */
+function replayCols(c: CanvasRenderingContext2D, m: CardModel, p: Pal) {
+  c.font = sans(700, 24)
+  text(c, m.subject ?? '', X1, 186, sans(700, 24), p.ink2, 'right')
+  const cols = m.cols ?? []
+  const gap = 36
+  const cw = (X1 - X0 - gap * (cols.length - 1)) / cols.length
+  const px = cols.length <= 2 ? 20 : 18
+  const lh = px + 5
+  const rowH = 60
+  cols.forEach((col, k) => {
+    const x = X0 + k * (cw + gap)
+    c.fillStyle = p.s[col.color] ?? p.s['--other']
+    c.fillRect(x, 212, cw, 8)
+    c.font = sans(900, 26)
+    text(c, nameFit(c, col.label, cw), x, 254, sans(900, 26), p.ink)
+    const rows = col.rows ?? []
+    rows.forEach((r, j) => {
+      const y = 296 + j * rowH
+      text(c, String(j + 1), x, y, dot(px), p.ink3)
+      // 回数は 1 行目の右端。タイトルはその左の幅で 2 行まで
+      c.font = dot(px)
+      const nw = c.measureText(fmt(r.n)).width + px * 0.9
+      text(c, fmt(r.n), x + cw - px * 0.9, y, dot(px), p.ink, 'right')
+      text(c, '回', x + cw, y, sans(700, Math.round(px * 0.7)), p.ink2, 'right')
+      c.font = sans(700, px)
+      const tx = x + px + 8
+      wrap2(c, r.label, x + cw - nw - 14 - tx).forEach((line, li) => text(c, line, tx, y + li * lh, sans(700, px), p.ink))
+    })
+    if (rows.length < 5) {
+      const msg = rows.length ? '2 回以上見た動画はここまで' : '2 回以上見た動画はありません'
+      text(c, msg, x, 296 + rows.length * rowH, sans(400, 16), p.ink3)
+    }
+  })
+}
+
 function heat(c: CanvasRenderingContext2D, m: CardModel, p: Pal) {
   const h = m.heat ?? []
   const bin = binner(h.flat())
@@ -268,6 +315,9 @@ export async function drawCard(canvas: HTMLCanvasElement, m: CardModel, theme: '
       break
     case 'replays':
       replays(c, m, p)
+      break
+    case 'replaysBy':
+      replayCols(c, m, p)
       break
     case 'encounter':
       text(c, m.subject ?? '', X0, 290, sans(900, 52), p.ink, 'left', X1 - X0)

@@ -35,6 +35,7 @@ const { toggle, isDark } = useTheme()
 .logo {
   font-weight: 900;
   font-size: 15px;
+  white-space: nowrap;
 }
 .spacer {
   flex: 1;
@@ -46,9 +47,19 @@ const { toggle, isDark } = useTheme()
   padding: 5px 12px;
   font-size: 13px;
   color: var(--text-secondary);
+  white-space: nowrap;
 }
 .ghost:hover {
   color: var(--text-primary);
   border-color: var(--text-tertiary);
+}
+/* 幅 360px の端末でもロゴとボタン 2 つが 1 行に収まるように、本文と同じ余白にそろえる */
+@media (max-width: 560px) {
+  .topbar {
+    padding: 12px 14px 0;
+  }
+  .ghost {
+    padding: 5px 10px;
+  }
 }
 </style>

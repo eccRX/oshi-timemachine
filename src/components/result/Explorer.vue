@@ -197,6 +197,21 @@ th button {
   background: var(--surface-2);
   padding: 10px 14px 14px 32px;
 }
+/* スマホでは表を横にスクロールしても、どのチャンネルの行かわかるようにチャンネル名の列を固定する */
+@media (max-width: 560px) {
+  thead th:first-child,
+  .nm {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    max-width: 150px;
+    background: var(--surface-1);
+  }
+  .row:hover .nm,
+  .row.open .nm {
+    background: var(--surface-2);
+  }
+}
 .more {
   margin-top: 12px;
   border: 1px solid var(--line);

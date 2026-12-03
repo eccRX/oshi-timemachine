@@ -109,6 +109,8 @@ function drop(e: DragEvent) {
     radial-gradient(circle 11px at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat;
   outline: 2px dashed transparent;
   outline-offset: -8px;
+  /* 改札印は回転・拡大のアニメーションで枠の外にはみ出す。はみ出した分でページが横に揺れないよう切る */
+  overflow: hidden;
   transition: outline-color 0.15s;
 }
 .ticket.over {

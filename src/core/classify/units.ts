@@ -1,54 +1,95 @@
-// scripts/units.mjs が生成するファイル。手で編集しない
-// グループ（事務所・ユニット）ごとのチャンネル ID。全員を見ているグループは、比較やシェアでまとめて選べる
+// グループ（ユニット・事務所）ごとのチャンネル ID。全員を見ているグループは、比較やシェアでまとめて選べる。
+// 手で管理する一覧。入れるのはメンバー本人のチャンネルだけで、副チャンネル・公式・切り抜き・トピックは入れない
+// （「全員見ている」の判定がそれらに引きずられて、本人を全部見ていてもボタンが出なくなるため）。
+// ID は実在を確かめたものだけを書く。名簿の一部しか分からない大きな事務所（にじさんじ・ホロライブ全体など）は、
+// 全員と言えないので入れない
 export interface Unit {
   name: string
   ids: string[]
 }
 
 export const UNITS: Unit[] = [
-  { name: "にじさんじ", ids: [
-    'UCmUjjW5zF1MMOhYUwwwQv9Q',
-    'UCD-miitqNY3nyukJ4Fnf4_A',
-    'UC3lNFeJiTq6L3UWoz4g1e-A',
-    'UC1zFJrfEKvCixhsjNSb1toQ',
-    'UCRm6lqtdxs_Qo6HeL-SRQ-w',
-    'UCzsCWYuvPUky3-DKzphYbEw',
-    'UClrQ7xhRBxS_v_-WuudGKmA',
-    'UCu-rV2gPtJ-CsGxe71z_BrQ',
-    'UCllKI7VjyANuS1RXatizfLQ',
-    'UCivwPlOp0ojnMPZj5pNOPPA',
-    'UCw-kTlPnZYSHhlGMFJ17Znw',
-    'UChUJbHiTVeGrSkTdBzVfNCQ',
-    'UCsFn_ueskBkMCEyzCEqAOvg',
-    'UCL_O_HXgLJx3Auteer0n0pA',
-    'UCUc8GZfFxtmk7ZwSO7ccQ0g',
-    'UCZ1xuCK1kNmn5RzPYIZop3w',
-    'UCuep1JCrMvSxOGgGhBfJuYw',
-    'UCtLfA_qUqCJtjXJM2ZR_keg',
-    'UCe22Bcwd_GCpTjLxn83zl7A',
-    'UCtC3B1n4XMiJmrDtu1Ni5qw',
-    'UCb6ObE-XGCctO3WrjRZC-cw',
-    'UCBiqkFJljoxAj10SoP2w2Cg',
-    'UCv1fFr156jc65EMiLbaLImw',
-    'UC9V3Y3_uzU5e-usObb6IE1w',
-    'UC7_MFM9b8hp5kuTSpa8WyOQ',
-    'UCL34fAoFim9oHLbVzMKFavQ',
-    'UCHVXbQzkl3rDfsXWo8xi2qw',
-    'UCsg-YqdqQ-KFF0LNk23BY4A',
-    'UCjlmCrq4TP1I4xguOtJ-31w',
-    'UCS-XXTgVkotkbkDnGEprXpg',
-    'UCgIfLpQvelloDi8I0Ycbwpg',
-    'UCzNXpqpdvlibmNc1JpM1o4g',
-    'UCkIimWZ9gBJRamKF0rmPU8w',
-    'UCKMYISTJAQ8xTplUPHiABlA',
-    'UCJubINhCcFXlsBwnHp0wl_g',
-    'UCo7TRj3cS-f_1D9ZDmuTsjw',
-    'UCXRlIK3Cw_TJIQC5kSJJQMg',
-    'UCfipDDn7wY-C-SoUChgxCQQ',
-    'UCGYAYLDE7TZiiC8U6teciDQ',
-    'UCiA-trSZfB0i92V_-dyDqBw',
+  { name: 'V.W.P', ids: [
+    'UCQ1U65-CQdIoZ2_NA4Z4F7A', // 花譜
+    'UCfBkUgaJ6eqYA9_TX2cmq9A', // 理芽
+    'UCE7gtjLeZKNXLp5YURzYYeg', // 春猿火
+    'UCah4_WVjmr8XA7i5aigwV-Q', // ヰ世界情緒
+    'UC7Gow-kNHq21oejSIDg9PAg', // 幸祜
   ] },
-  { name: "ななしいんく", ids: [
+  { name: '少女革命計画', ids: [
+    'UCPzB4ROWho13wC9ngTCz1hA', // 御莉姫
+    'UC0w13AZfaxfatdHdF-bhN3Q', // 佳鏡院
+    'UCzArdRlyB498Ksl8BIiD6ZA', // 硝子宮
+    'UCTZyqEU7dSXbc4b-NBolgMg', // 氷夏至
+    'UC1GH6W6CzBUCR_3oHegiBGw', // 美古途
+    'UC9tOWVNzMaXDD5SxKP1zAug', // 夕凪機
+  ] },
+  { name: '心世紀', ids: [
+    'UCPzB4ROWho13wC9ngTCz1hA', // 御莉姫
+    'UC0w13AZfaxfatdHdF-bhN3Q', // 佳鏡院
+    'UCzArdRlyB498Ksl8BIiD6ZA', // 硝子宮
+  ] },
+  { name: '罪十罰', ids: [
+    'UCTZyqEU7dSXbc4b-NBolgMg', // 氷夏至
+    'UC1GH6W6CzBUCR_3oHegiBGw', // 美古途
+    'UC9tOWVNzMaXDD5SxKP1zAug', // 夕凪機
+  ] },
+  { name: 'ホロライブ 2期生', ids: [
+    'UC1opHUrw8rvnsadT-iGp7Cg', // 湊あくあ
+    'UCXTpFs_3PqI41qX2d9tL2Rw', // 紫咲シオン
+    'UC7fk0CB07ly8oSl0aqKkqFg', // 百鬼あやめ
+    'UC1suqwovbL1kzsoaZgFZLKg', // 癒月ちょこ
+    'UCvzGlP9oQwU--Y0r9id_jnA', // 大空スバル
+  ] },
+  { name: 'ホロライブ 3期生', ids: [
+    'UC1DCedRgGHBdm81E1llLhOQ', // 兎田ぺこら
+    'UCvInZx9h3jC2JzsIzoOebWg', // 不知火フレア
+    'UCdyqAaZDKHXg4Ahi7VENThQ', // 白銀ノエル
+    'UCCzUftO8KOVkV4wQG1vkUvg', // 宝鐘マリン
+  ] },
+  { name: 'holoX', ids: [
+    'UCENwRMx5Yh42zWpzURebzTw', // ラプラス・ダークネス
+    'UCs9_O1tRPMQTHQ-N_L6FU2g', // 鷹嶺ルイ
+    'UC6eWCld0KwmyHFbAqK3V-Rw', // 博衣こより
+    'UCIBY1ollUsauvVi4hW4cumw', // 沙花叉クロヱ
+    'UC_vMYWcDjmfdpH6r4TTn1MQ', // 風真いろは
+  ] },
+  { name: 'ReGLOSS', ids: [
+    'UCMGfV7TVTmHhEErVJg1oHBQ', // 火威青
+    'UCWQtYtq9EOB4-I5P-3fh8lA', // 音乃瀬奏
+    'UCtyWhCj3AqKh2dXctLkDtng', // 一条莉々華
+    'UCdXAk5MpyLD8594lm_OvtGQ', // 儒烏風亭らでん
+    'UC1iA6_NT4mtAcIII6ygrvCw', // 轟はじめ
+  ] },
+  { name: 'hololive English -Justice-', ids: [
+    'UCW5uhrG1eCBYditmhL0Ykjw', // Elizabeth Rose Bloodflame
+    'UCDHABijvPBnJm7F-KlNME3w', // Gigi Murin
+    'UCvN5h1ShZtc7nly3pezRayg', // Cecilia Immergreen
+    'UCl69AEx4MdqMZH7Jtsm7Tig', // Raora Panthera
+  ] },
+  // メンバーの本人チャンネルだけ（副チャンネル・公式・ユニットのチャンネルは入れない）。VALIS の MYU は個人チャンネルがない
+  { name: 'KAMITSUBAKI', ids: [
+    'UCQ1U65-CQdIoZ2_NA4Z4F7A',
+    'UCfBkUgaJ6eqYA9_TX2cmq9A',
+    'UCE7gtjLeZKNXLp5YURzYYeg',
+    'UCah4_WVjmr8XA7i5aigwV-Q',
+    'UC7Gow-kNHq21oejSIDg9PAg',
+    'UCBLGjbYv6-xxju1i44RjnnA',
+    'UCO6mA1hC3Gv9jEoCTITjAQw',
+    'UC4mTp4T_DkmnFuhAlqNBnHA',
+    'UCTZyqEU7dSXbc4b-NBolgMg',
+    'UCPzB4ROWho13wC9ngTCz1hA',
+    'UC0w13AZfaxfatdHdF-bhN3Q',
+    'UCzArdRlyB498Ksl8BIiD6ZA',
+    'UC1GH6W6CzBUCR_3oHegiBGw',
+    'UC9tOWVNzMaXDD5SxKP1zAug',
+    'UCdnKpUAm-dcxUFi81w8x8Cg',
+    'UCJ0PCT2OVrvWGfSdrpG5Stw',
+    'UCUHTdqEOFW_X4wGPOIayzkg',
+    'UC8QBbRXJ9-_y2ho3z3qnALg',
+    'UCRvkXFtB70ZADg4L6A8L3wQ',
+  ] },
+  { name: 'ななしいんく', ids: [
     'UCXp7sNC0F_qkjickvlYkg-Q',
     'UC_hjHmi-ODGhHlSzD16p5Pw',
     'UCW98GVLrx8lG_ddOts3cl4g',
@@ -80,33 +121,7 @@ export const UNITS: Unit[] = [
     'UCiWkgRl4asSN5kRUSWgRLWQ',
     'UCnuAMfQpNCNT6ZHAL60kHwA',
   ] },
-  { name: "KAMITSUBAKI", ids: [
-    'UC3VN9h8fokwB2XURWHNcdWw',
-    'UC5BzXtjnKt1fjEDjEJwx5JA',
-    'UCyCbd63S29BuFOkJC2-aR4g',
-    'UCZYl1o6ftRLKZP6U4KjQl3g',
-    'UCkJYa9mVS25eHOO9bM7YK3Q',
-    'UCBLGjbYv6-xxju1i44RjnnA',
-    'UCO6mA1hC3Gv9jEoCTITjAQw',
-    'UC4mTp4T_DkmnFuhAlqNBnHA',
-    'UCTZyqEU7dSXbc4b-NBolgMg',
-    'UCPzB4ROWho13wC9ngTCz1hA',
-    'UC0w13AZfaxfatdHdF-bhN3Q',
-    'UCzArdRlyB498Ksl8BIiD6ZA',
-    'UC1GH6W6CzBUCR_3oHegiBGw',
-    'UC9tOWVNzMaXDD5SxKP1zAug',
-    'UCfiSo8tO3WPU-8YOgr4Ba6g',
-    'UCHIgbtz8t8snEwWlE1eyS2g',
-    'UCdnKpUAm-dcxUFi81w8x8Cg',
-    'UCJ0PCT2OVrvWGfSdrpG5Stw',
-    'UCUHTdqEOFW_X4wGPOIayzkg',
-    'UC8QBbRXJ9-_y2ho3z3qnALg',
-    'UCAOhUv73jM5iCpOhuJOQzxA',
-    'UCRvkXFtB70ZADg4L6A8L3wQ',
-    'UCPH0ZS-AGZbt2JC51qFGrkw',
-    'UCfzP3R8QQ77ryTnHeEiBVMw',
-  ] },
-  { name: "すぺしゃりて", ids: [
+  { name: 'すぺしゃりて', ids: [
     'UCwBmSNUOWnowsju5YG7dT6g',
     'UCej9K_bcaQdvDh49RkHYsUw',
     'UCez6PoUm-tuIzHLXiXDGKWg',
@@ -129,9 +144,8 @@ export const UNITS: Unit[] = [
     'UC-O0yAOb7iu1I_XcF_2Pfhg',
     'UCPXWk2EYjlwaCj6p-XnLbUg',
     'UCTqk8vac-qpZC8bn029lk6A',
-    'UCfpKZtsYneZVf6cvdcVyE_w',
   ] },
-  { name: "ハコネクト", ids: [
+  { name: 'ハコネクト', ids: [
     'UCIQsiulMw70eRex4cXRAx2A',
     'UCI-aDQ7k0Ghd9JlFv_qzB7w',
     'UCt0-gubsgxcYTGc8MsJSaHw',
@@ -155,7 +169,7 @@ export const UNITS: Unit[] = [
     'UCMj1xLqFVcVOH1EzB-2Pcqg',
     'UC_LVLHe-RBBEhvWwcwOhRHQ',
   ] },
-  { name: "ぶいぱい", ids: [
+  { name: 'ぶいぱい', ids: [
     'UCh2G4R2nto3ckemjB_2Tt4g',
     'UCP4g36UtLmGuqEUUIPLa1fg',
     'UCdWQytF_syOGwaQQuxwklxg',
@@ -176,7 +190,7 @@ export const UNITS: Unit[] = [
     'UCRjiAP_0KdYHGdMUBkpLVTw',
     'UCycU4fDdw0-SXsyjj2tvMVg',
   ] },
-  { name: "Varium", ids: [
+  { name: 'Varium', ids: [
     'UCyVypf7vg9KqoDiXkDIvetg',
     'UCxOTQ01cBN86_QX3jbNnW7g',
     'UC_1Gq60351AILDqzA7R9wFw',
@@ -192,7 +206,7 @@ export const UNITS: Unit[] = [
     'UCvj_cfALhRaO8dxa0Q6bgfg',
     'UCV0YFbQEkDoWewu-LOlLwdA',
   ] },
-  { name: "のりプロ", ids: [
+  { name: 'のりプロ', ids: [
     'UCuycJ_IsA5ESbTYhe05ozqQ',
     'UCCXME7oZmXB2VFHJbz5496A',
     'UC8NZiqKx6fsDT3AVcMiVFyA',
@@ -206,7 +220,7 @@ export const UNITS: Unit[] = [
     'UCiLFvfLfq5MpS-x2vCy2Amg',
     'UCy951eHJiaOED-G2hsR4CjA',
   ] },
-  { name: "無原唱レコード", ids: [
+  { name: '無原唱レコード', ids: [
     'UCE4W22kKQQVdrA2KTiyZ_cA',
     'UCHefdkPE5A4EqGHgDhrVfzw',
     'UCnYrx-hDfnlBVuO8D8L2ByQ',
@@ -219,7 +233,7 @@ export const UNITS: Unit[] = [
     'UC8nI5_ywGQRJp0ExVt04ypQ',
     'UC0GjuNwvlcnNM4ZB71P8crA',
   ] },
-  { name: ".LIVE", ids: [
+  { name: '.LIVE', ids: [
     'UCMzxQ58QL4NNbWghGymtHvw',
     'UCUZ5AlC3rTlM-rA2cj5RP6w',
     'UCP9ZgeIJ3Ri9En69R0kJc9Q',
@@ -231,7 +245,7 @@ export const UNITS: Unit[] = [
     'UCcd4MSYH7bPIBEUqmBgSZQw',
     'UC6TyfKcsrPwBsBnx2QobVLQ',
   ] },
-  { name: "Mixstgirls", ids: [
+  { name: 'Mixstgirls', ids: [
     'UCc_r_D9M7BGFpwXZnFaxEww',
     'UCjN-1QSJtD6RdRGXTf9L1Sw',
     'UC6BCNzMKS01UZT90lrwA1bw',
@@ -240,7 +254,7 @@ export const UNITS: Unit[] = [
     'UCAoKkBp0Qj0xW0NEOp7G4hw',
     'UCi9O6GC9DvnrXqQfgXrNaYg',
   ] },
-  { name: "すたすぺ", ids: [
+  { name: 'すたすぺ', ids: [
     'UCK1LV4tWw1Jvd1RybbrzCSQ',
     'UCVdjdUcW-UU9NVDU512XFQw',
     'UCgyxG91nNr1hO4nsu2b6GxQ',
@@ -249,7 +263,7 @@ export const UNITS: Unit[] = [
     'UCngztUozkhq6zTYADKXaqVg',
     'UCnbHLvX22bGLXJOAa_pqMMA',
   ] },
-  { name: "にゃんたじあ！", ids: [
+  { name: 'にゃんたじあ！', ids: [
     'UCDbDNd7hniszuAFH9pM-3Wg',
     'UCU8dA_oneCC6YnJ18HOQalA',
     'UCwjGLaiIe39nsuXdxKE7MhA',
@@ -258,7 +272,7 @@ export const UNITS: Unit[] = [
     'UCzXYQeroiCQoNRGOoqZ7yAw',
     'UCTEoGGp5G9AFbNOb3nmrY3w',
   ] },
-  { name: "パレプロ", ids: [
+  { name: 'パレプロ', ids: [
     'UChpkyQ3O21OnkcMcgCoNHCg',
     'UCIaZylf5L9MsCMOJX3BdTEg',
     'UCGndc74kfWb_A-8hZBG534Q',
@@ -267,46 +281,42 @@ export const UNITS: Unit[] = [
     'UCn4XvlTXjGSvDynpxpOYZPQ',
     'UCay6Y3oEoiC6ZEE2G0UZu_A',
   ] },
-  { name: "REJECT", ids: [
+  { name: 'REJECT', ids: [
     'UCYKf7Bcd5QhZHvkQQ96GXsw',
     'UCCPzd0N-lCyQp1Il_U8kTSw',
     'UCA8nozgxzH7O_w5I_1l0JXg',
     'UCez5D_dtExDJzQOAzg1k1RQ',
   ] },
-  { name: "ライブユニオン", ids: [
+  { name: 'ライブユニオン', ids: [
     'UC7XCjKxBEct0uAukpQXNFPw',
     'UC1nqXaKzG4hd1SRFVra16gw',
     'UC-M0Poxo4VXMxdIzinqWOig',
     'UCAplyWK80Y6_YTkb3CCDk1Q',
   ] },
-  { name: "Lumiere", ids: [
+  { name: 'Lumiere', ids: [
     'UCBA2EDiX5euSTM2Ic3gKqIw',
     'UCj7MuC7AKq4rJDDDVsChUCA',
     'UC4T3wk3O6H3M3XoS-VhVypQ',
   ] },
-  { name: "うおむすめ", ids: [
+  { name: 'うおむすめ', ids: [
     'UCoXnzHGJbwAFoPzjUbkC6cw',
     'UC9qEMAQQes2PNcBXYSF-X7g',
     'UCUceQpufooVwkqcKPjepFLw',
   ] },
-  { name: "ささやきネシオロジ", ids: [
+  { name: 'ささやきネシオロジ', ids: [
     'UCgiMdL8481qb6_gJpCJ6Mxg',
     'UC2MK0tFpHk1WNXqnSiMhhtQ',
     'UCKC_WUVw52XJQjjdG47xclQ',
   ] },
-  { name: "RK Music", ids: [
-    'UCwuS0uY-Z2Gr_5OV2oFybFA',
-    'UC68J5pWEshmwhDH45qnpIsg',
-  ] },
-  { name: "すずみあ", ids: [
+  { name: 'すずみあ', ids: [
     'UCeTb2MQrm8UBChlecw7pQOA',
     'UCo3zRhsnXIieauvm6c-xwkA',
   ] },
-  { name: "るみぷろ", ids: [
+  { name: 'るみぷろ', ids: [
     'UCin40B5inoY5PHk_Z2MDIvw',
     'UC5k10NU6ES_BuV3KxD4MMXg',
   ] },
-  { name: "一二三", ids: [
+  { name: '一二三', ids: [
     'UCXN-ZRdGnFtLiJ8EY1i_alg',
     'UCQHCHIoeu0FRJTJNMG2_Ezw',
   ] },

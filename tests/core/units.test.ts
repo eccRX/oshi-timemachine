@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { UNITS } from '../../src/core/classify/units'
 import { unitFor, watchedUnits } from '../../src/core/stats/units'
 import { chIndex, makeDataset } from '../helpers/makeDataset'
 
@@ -48,5 +49,29 @@ describe('unitFor', () => {
   it('is undefined for partial or mixed selections', () => {
     expect(unitFor([A], w)).toBeUndefined()
     expect(unitFor([A, B, C], w)).toBeUndefined()
+  })
+})
+
+describe('UNITS（手で管理しているグループ一覧）', () => {
+  it('has only real channel IDs, no duplicates, and at least 2 channels per group', () => {
+    const names = new Set<string>()
+    for (const u of UNITS) {
+      expect(names.has(u.name), u.name).toBe(false)
+      names.add(u.name)
+      expect(u.ids.length, u.name).toBeGreaterThanOrEqual(2)
+      expect(new Set(u.ids).size, u.name).toBe(u.ids.length)
+      for (const id of u.ids) expect(id, u.name).toMatch(/^UC[\w-]{22}$/)
+    }
+  })
+
+  it('lists V.W.P by the members’ own channels, not their sub channels', () => {
+    const vwp = UNITS.find((u) => u.name === 'V.W.P')
+    expect(vwp?.ids).toEqual([
+      'UCQ1U65-CQdIoZ2_NA4Z4F7A', // 花譜
+      'UCfBkUgaJ6eqYA9_TX2cmq9A', // 理芽
+      'UCE7gtjLeZKNXLp5YURzYYeg', // 春猿火
+      'UCah4_WVjmr8XA7i5aigwV-Q', // ヰ世界情緒
+      'UC7Gow-kNHq21oejSIDg9PAg', // 幸祜
+    ])
   })
 })

@@ -10,6 +10,15 @@ import FunCards from './FunCards.vue'
 import Trends from './Trends.vue'
 import DayMachine from './DayMachine.vue'
 import Rhythm from './Rhythm.vue'
+import ChannelPicker from './ChannelPicker.vue'
+import Compare from './Compare.vue'
+import Rankings from './Rankings.vue'
+import Succession from './Succession.vue'
+import ClipGateway from './ClipGateway.vue'
+import WhatWatched from './WhatWatched.vue'
+import TitleWords from './TitleWords.vue'
+import Explorer from './Explorer.vue'
+import PageFooter from './PageFooter.vue'
 
 const props = defineProps<{ ds: Dataset }>()
 const r = useFilter(props.ds)
@@ -33,7 +42,16 @@ const filtered = computed(() => r.f.filterOnly && r.f.sel.length > 0)
       <Trends :s="s" />
       <DayMachine :s="s" />
       <Rhythm :s="s" />
+      <ChannelPicker :s="s" />
+      <Compare v-if="r.f.sel.length" :s="s" />
+      <Rankings :s="s" />
+      <Succession />
+      <ClipGateway />
+      <WhatWatched :s="s" />
+      <TitleWords :s="s" />
+      <Explorer :s="s" />
     </template>
+    <PageFooter />
   </main>
   <Tooltip />
 </template>
@@ -49,6 +67,8 @@ const filtered = computed(() => r.f.filterOnly && r.f.sel.length > 0)
   margin: 0 auto;
   padding: 20px 24px 80px;
   display: grid;
+  /* minmax(0, 1fr)：一覧表など横に長い子要素が列幅を押し広げないように */
+  grid-template-columns: minmax(0, 1fr);
   gap: 40px;
 }
 .banner {

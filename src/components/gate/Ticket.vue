@@ -53,9 +53,14 @@ function drop(e: DragEvent) {
         <span v-if="range" class="dot place">{{ range.from }}</span>
         <span v-else class="place">記録のはじまり</span>
       </div>
-      <svg class="arrow" viewBox="0 0 120 12" aria-hidden="true">
+      <svg class="arrow h" viewBox="0 0 120 12" aria-hidden="true">
         <path d="M0 6H112" stroke="currentColor" stroke-width="2" />
         <path d="M108 1l8 5-8 5" fill="none" stroke="currentColor" stroke-width="2" />
+      </svg>
+      <!-- スマホ用の縦向き。横向きを回転させると、レイアウト上の幅が残って線が駅名の枠に重なる -->
+      <svg class="arrow v" viewBox="0 0 12 24" aria-hidden="true">
+        <path d="M6 0V21" stroke="currentColor" stroke-width="2" />
+        <path d="M1 16l5 6 5-6" fill="none" stroke="currentColor" stroke-width="2" />
       </svg>
       <div class="stop">
         <span class="mark">着</span>
@@ -159,6 +164,9 @@ function drop(e: DragEvent) {
   width: 100%;
   height: 12px;
   color: var(--text-tertiary);
+}
+.arrow.v {
+  display: none;
 }
 .body {
   padding: 14px 0 22px;
@@ -267,10 +275,15 @@ function drop(e: DragEvent) {
     grid-template-columns: 1fr;
     gap: 6px;
   }
-  .arrow {
-    width: 60px;
-    transform: rotate(90deg);
-    margin: 4px 0;
+  .arrow.h {
+    display: none;
+  }
+  /* 「発」「着」の枠（幅 30px）の中心に合わせる */
+  .arrow.v {
+    display: block;
+    width: 12px;
+    height: 24px;
+    margin-left: 9px;
   }
   .place.dot {
     font-size: 20px;

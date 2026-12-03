@@ -114,7 +114,8 @@ export function computeFunFacts(ctx: Ctx, b: Counts, hours: number[]): FunFacts 
   const finish = (bi: number) => {
     sessions++
     const dur = ds.tm[W[bi]] - ds.tm[W[a]]
-    if (!sb || dur > sb.dur) sb = { a: W[a], b: W[bi], n: bi - a + 1, dur, top: null }
+    // 2 本以上つながったものだけを連続視聴とみなす（1 本だけだと「0時間0分」になる）
+    if (bi > a && (!sb || dur > sb.dur)) sb = { a: W[a], b: W[bi], n: bi - a + 1, dur, top: null }
   }
   for (let k = 1; k < W.length; k++) {
     if (ds.tm[W[k]] - ds.tm[W[k - 1]] > SESSION_GAP) {
@@ -140,7 +141,7 @@ export function computeFunFacts(ctx: Ctx, b: Counts, hours: number[]): FunFacts 
     streak: { n: days.length ? best : 0, from: bs, to: be },
     busiest: { d: bd, n: b.dayMap.get(bd) ?? 0, top: [...bdc].sort((x, y) => y[1] - x[1]).slice(0, 2) },
     rewatch: topK(b.vc, 40)
-      .filter((v) => ds.videos[v].title)
+      .filter((v) => b.vc[v] >= 2 && ds.videos[v].title)
       .slice(0, 10),
     dayRep: dr,
     peaks: pk,

@@ -46,6 +46,8 @@ export function classifyAgencies(records: RawRecord[], channelKey: (r: RawRecord
     const k = channelKey(r)
     let e = titles.get(k)
     if (!e) titles.set(k, (e = { name: r.channelName ?? '', ts: [] }))
+    // records は時刻順なので、最後に見た名前（改名後）で判定する
+    else if (r.channelName) e.name = r.channelName
     e.ts.push(r.title)
   }
   const out = new Map<string, number>()

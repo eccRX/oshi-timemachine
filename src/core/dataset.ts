@@ -3,7 +3,8 @@ import { classifyGenres } from './classify/genre'
 import { titleLang } from './classify/lang'
 import type { ChannelInfo, Dataset, ParseResult, RawRecord, VideoInfo } from './types'
 
-const MAX_TITLE = 90
+// YouTube のタイトル上限は 100 文字。これより短く切ると、切り抜き判定で末尾の名前を取りこぼす
+const MAX_TITLE = 100
 const channelKey = (r: RawRecord) => r.channelId ?? r.channelName ?? ''
 
 /** ParseResult → 精簡的平行陣列。records 必須已依 tm 升冪排序 */

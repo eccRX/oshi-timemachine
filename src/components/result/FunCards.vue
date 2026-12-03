@@ -32,7 +32,7 @@ const facts = computed<Fact[]>(() => {
     {
       lab: '最も多く見た日',
       big: `${dJP(s.busiest.d)}`,
-      note: `${fmt(s.busiest.n)} 回。主に ${s.busiest.top.map((x) => chName(x[0])).join('、')}`,
+      note: `${fmt(s.busiest.n)} 回` + (s.busiest.top.length ? `。主に ${s.busiest.top.map((x) => chName(x[0])).join('、')}` : ''),
     },
     rw !== undefined
       ? { lab: '最も多く見返した動画', big: `${fmt(s.vc[rw])} 回`, note: '', link: { text: vTitle(rw), href: vHref(rw) } }

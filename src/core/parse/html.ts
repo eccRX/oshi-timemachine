@@ -38,8 +38,11 @@ export function parseTakeoutHtml(text: string, onProgress?: (ratio: number) => v
   cells.shift()
 
   const bodies = cells.map((c) => BODY_RX.exec(c)?.[1] ?? '')
+  // 日付の照合だけは実体参照を解いてから（&#8239;PM や &nbsp;PM の書き方もありうる）。
+  // リンク部分は生のまま扱う（二重に解くと「&amp;amp;」が「<」系の文字に化ける）
+  const dateText = (b: string) => (b.includes('&') ? decodeEntities(b) : b)
   let fmt: DateFormatId | null = null
-  for (let i = 0; i < Math.min(bodies.length, 200) && !fmt; i++) fmt = detectDateFormat(bodies[i])
+  for (let i = 0; i < Math.min(bodies.length, 200) && !fmt; i++) fmt = detectDateFormat(dateText(bodies[i]))
   if (!fmt) {
     const samples = bodies.slice(0, 3).map((b) => stripTags(b).slice(-80))
     throw new ParseError('unknownDateFormat', samples)
@@ -53,7 +56,7 @@ export function parseTakeoutHtml(text: string, onProgress?: (ratio: number) => v
   for (let i = 0; i < cells.length; i++) {
     if (onProgress && i % 2000 === 0) onProgress(i / cells.length)
     const body = bodies[i]
-    const date = parseLocalDate(body, fmt)
+    const date = parseLocalDate(dateText(body), fmt)
     if (!date) {
       failed.count++
       if (failed.samples.length < 3) failed.samples.push(stripTags(body).slice(0, 120))

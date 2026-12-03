@@ -53,6 +53,13 @@ describe('classifyAgencies', () => {
   })
 })
 
+describe('classifyAgencies after a rename', () => {
+  it('matches the latest channel name, not the first one seen', () => {
+    const recs = [rec('雑談', 'ほげ'), rec('歌枠', 'ほげ'), rec('お知らせ', 'ほげ【にじさんじ】')].map((r) => ({ ...r, channelId: 'UC1' }))
+    expect(classifyAgencies(recs, (r) => r.channelId!).get('UC1')).toBe(AGENCIES.indexOf('にじさんじ'))
+  })
+})
+
 describe('titleLang', () => {
   it('detects title language', () => {
     expect(LANGS[titleLang('こんにちは')]).toBe('日本語')

@@ -46,6 +46,14 @@ describe('parseTakeoutHtml', () => {
     expect(parseTakeoutHtml(html).records.some((x) => x.title?.includes('<img src=x>'))).toBe(true)
   })
 
+  it('parses English dates whose AM/PM space is written as an HTML entity', () => {
+    for (const sp of ['&#8239;', '&nbsp;', '&#x202F;']) {
+      const r = parseTakeoutHtml(cellWithDate(`Dec 2, 2024, 7:27:13${sp}PM JST`))
+      expect(r.dateFormat).toBe('en')
+      expect(r.records).toHaveLength(1)
+    }
+  })
+
   it('decodes numeric entities', () => {
     const html = read('history-zh-TW.html').replace('&amp;', '&#39;&#x2764;')
     expect(parseTakeoutHtml(html).records[0].title).toBe("【雑談】おしゃべり '❤ 歌枠")

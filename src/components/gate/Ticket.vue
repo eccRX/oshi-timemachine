@@ -10,7 +10,7 @@ const { status, phase, ratio, error, dataset, load } = useDataset()
 
 const input = ref<HTMLInputElement | null>(null)
 const over = ref(false)
-const PHASE: Record<string, string> = { read: '読み込み中', unzip: 'zip を展開中', parse: '履歴を解析中', classify: '分類中' }
+const PHASE: Record<string, string> = { read: '読み込み中', unzip: '圧縮ファイルを展開中', parse: '履歴を解析中', classify: '分類中' }
 
 const range = computed(() => {
   const ds = dataset.value
@@ -74,9 +74,9 @@ function drop(e: DragEvent) {
 
     <div v-else class="body">
       <p class="lead">watch-history をここにドロップ</p>
-      <p class="formats">.html／.json／Takeout の .zip をそのまま読めます</p>
+      <p class="formats">.html／.json／Takeout の .zip・.tgz をそのまま読めます</p>
       <button type="button" class="pickbtn" @click="input?.click()">ファイルを選ぶ</button>
-      <input ref="input" type="file" accept=".html,.htm,.json,.zip" hidden @change="pick" />
+      <input ref="input" type="file" accept=".html,.htm,.json,.zip,.tgz,.gz" hidden @change="pick" />
       <ParseError v-if="status === 'error' && error" :error="error" />
     </div>
 

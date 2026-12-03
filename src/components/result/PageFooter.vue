@@ -17,7 +17,16 @@ const m = ds.meta
     <p>
       時刻はすべて {{ m.tzLabel }} 基準。リンクのない項目（削除された投稿など）{{ fmt(m.skipped.noLink) }} 件は集計に含めていません<template v-if="m.failed.count">。日付を読み取れなかった {{ fmt(m.failed.count) }} 件も除外しています</template>。
     </p>
+    <details v-if="m.failed.samples.length" class="fail">
+      <summary>日付を読み取れなかった記録の例</summary>
+      <ul>
+        <li v-for="(x, k) in m.failed.samples" :key="k">{{ x }}</li>
+      </ul>
+    </details>
     <p>ファイルはこのブラウザの中だけで処理しています。ページを閉じるとデータは残りません。</p>
+    <p>
+      表示用のフォントは文字の種類ごとに分けて読み込むため、どの文字範囲のフォントが必要になったかだけはこのサイトのサーバーに伝わります（履歴の内容そのものは送られません）。
+    </p>
   </footer>
 </template>
 
@@ -27,6 +36,19 @@ const m = ds.meta
   font-size: 12.5px;
   padding-top: 20px;
   border-top: 1px solid var(--line);
+}
+.fail {
+  margin: 0 0 6px;
+}
+.fail summary {
+  cursor: pointer;
+}
+.fail ul {
+  overflow-wrap: anywhere;
+  margin: 4px 0 0;
+  padding: 8px 10px 8px 28px;
+  background: var(--surface-2);
+  border-radius: 4px;
 }
 p {
   margin: 0 0 6px;

@@ -105,6 +105,18 @@ describe('selectRecords', () => {
   })
 })
 
+describe('rewatch and session thresholds', () => {
+  const one = computeAll(ctxOf(makeDataset([{ at: '2024-05-05 10:00', ch: 'A', v: 'v1' }, { at: '2024-05-06 10:00', ch: 'A', v: 'v2' }])))
+  it('does not list videos watched only once as rewatches', () => {
+    if ('empty' in one) throw new Error('unexpected empty')
+    expect(one.rewatch).toEqual([])
+  })
+  it('has no longest session when every session is a single video', () => {
+    if ('empty' in one) throw new Error('unexpected empty')
+    expect(one.session).toBeNull()
+  })
+})
+
 describe('tiny datasets', () => {
   it('returns empty when there are only posts', () => {
     expect(computeAll(ctxOf(makeDataset([{ at: '2024-05-05 10:00', ch: 'A', post: true }])))).toEqual({ empty: true })

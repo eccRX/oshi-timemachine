@@ -22,6 +22,13 @@ const pr = (records: RawRecord[]): ParseResult => ({
 })
 
 describe('buildDataset', () => {
+  it("keeps titles up to YouTube's 100-character limit intact", () => {
+    const title = 'あ'.repeat(91) + '領国つかさ切り抜き'
+    expect(title.length).toBe(100)
+    const ds = buildDataset(pr([rec({ title })]), 'html', 't')
+    expect(ds.videos[0].title).toBe(title)
+  })
+
   it('merges renamed channels by id and keeps the latest name', () => {
     const ds = buildDataset(pr([rec({ channelId: 'UC1', channelName: '旧名' }), rec({ channelId: 'UC1', channelName: '新名' })]), 'html', 'x')
     expect(ds.channels).toHaveLength(1)
@@ -29,8 +36,8 @@ describe('buildDataset', () => {
     expect([...ds.c]).toEqual([0, 0])
   })
 
-  it('truncates long titles to 90 chars plus an ellipsis', () => {
-    expect(buildDataset(pr([rec({ title: 'あ'.repeat(100) })]), 'html', 'x').videos[0].title).toHaveLength(91)
+  it('truncates titles longer than 100 chars, plus an ellipsis', () => {
+    expect(buildDataset(pr([rec({ title: 'あ'.repeat(120) })]), 'html', 'x').videos[0].title).toHaveLength(101)
   })
 
   it('keeps the latest non-null title of a video', () => {

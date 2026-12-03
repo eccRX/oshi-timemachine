@@ -78,8 +78,11 @@ const STEPS: Step[] = [
   },
   {
     title: '書き出しをリクエストする',
-    body: 'ページ下の「次のステップ」を押します。配信方法は「ダウンロード リンクをメールで送信」、「1 回限りのアーカイブ」、ファイル形式は「.zip」のまま、「エクスポートを作成」を押します。',
-    shots: [{ file: 'export-next', alt: 'サービス一覧のいちばん下の「次のステップ」' }],
+    body: 'ページ下の「次のステップ」を押します。エクスポート先は「ダウンロード リンクをメールで送信」、頻度は「1 回のエクスポート」、ファイル形式は「.zip」のまま変えずに、いちばん下の「エクスポートを作成」を押します。',
+    shots: [
+      { file: 'export-next', alt: 'サービス一覧のいちばん下の「次のステップ」' },
+      { file: 'export-options', alt: 'エクスポート先・頻度・ファイル形式が初期設定のままの画面' },
+    ],
   },
   {
     title: 'メールが届くのを待つ',
@@ -89,15 +92,15 @@ const STEPS: Step[] = [
   },
   {
     title: 'ファイルをダウンロードする',
-    body: 'メールの「アーカイブをダウンロード」を押します。本人確認のため、Google アカウントのパスワードをもう一度聞かれることがあります。',
-    note: 'リンクの有効期限は約 7 日、ダウンロードできるのは 5 回までです。',
-    shots: [{ file: 'mail-download', alt: 'メールの「アーカイブをダウンロード」ボタン' }],
+    body: 'Google から届くメール（見出しは「お使いのアカウント データ」）の「Google データ エクスポートのリクエストを管理する」を押し、開いたページの「ダウンロード」を押します。本人確認のため、Google アカウントのパスワードをもう一度聞かれることがあります。',
+    note: 'ダウンロードできるのは約 7 日間（期限の日付はメールに書かれています）、5 回までです。',
+    shots: [{ file: 'mail-manage', alt: 'Google からのメールの「Google データ エクスポートのリクエストを管理する」ボタン' }],
   },
   {
     title: '展開して、ここで読み込む',
-    body: 'ダウンロードした zip を展開し、「Takeout」→「YouTube と YouTube Music」→「履歴」の順に開いて、watch-history.json（または watch-history.html）を乗車券に入れます。',
+    body: 'ダウンロードした zip を展開し、「Takeout」→「YouTube と YouTube Music」→「履歴」の順に開いて、watch-history.json（または watch-history.html）をこのページの乗車券にドロップするか、「ファイルを選ぶ」から選びます。',
     note: 'スマホでは、iPhone は「ファイル」アプリで zip をタップ、Android は「Files by Google」などで zip を開いて展開できます。',
-    shots: [{ file: 'folder', alt: '展開したフォルダの中の watch-history.json' }],
+    shots: [{ file: 'ticket', alt: 'このページの乗車券の、ファイルを入れる場所' }],
     link: { href: '#ticket', text: '乗車券へ戻る' },
   },
 ]

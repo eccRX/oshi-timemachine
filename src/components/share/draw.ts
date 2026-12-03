@@ -35,7 +35,7 @@ export const siteUrl = () => (import.meta.env.VITE_SITE_URL as string | undefine
 
 /** 字型是 unicode-range 切片載入的：先把要畫的字全部載進來，否則 canvas 會用系統預設字型 */
 async function loadFonts(m: CardModel) {
-  const text = [SITE, m.heading, m.period, m.subject ?? '', ...m.facts.flatMap((f) => [f.k, f.v, f.u ?? '']), ...m.rows.map((r) => r.label), WDS.join(''), siteUrl(), '0123456789,回日時台、〜年月①②③④⑤'].join('')
+  const text = [SITE, m.heading, m.period, m.subject ?? '', ...m.facts.flatMap((f) => [f.k, f.v, f.u ?? '']), ...m.rows.map((r) => r.label), WDS.join(''), 'abcdefghijklmnopqrstuvwxyz.-:/', '0123456789,回日時台、〜年月①②③④⑤'].join('')
   const specs = [sans(400, 20), sans(700, 20), sans(900, 20), dot(20)]
   await Promise.all(specs.map((s) => document.fonts.load(s, text)))
 }
@@ -69,7 +69,7 @@ function valueWithUnit(c: CanvasRenderingContext2D, v: string, u: string | undef
   }
 }
 
-function frame(c: CanvasRenderingContext2D, m: CardModel, p: Pal) {
+function frame(c: CanvasRenderingContext2D, m: CardModel, p: Pal, url: string) {
   c.fillStyle = p.ticket
   c.fillRect(0, 0, CARD_W, CARD_H)
   // 車票的斜紋底
@@ -101,7 +101,7 @@ function frame(c: CanvasRenderingContext2D, m: CardModel, p: Pal) {
   text(c, SITE, X1, 640, sans(900, 20), p.ink, 'right')
   c.font = sans(900, 20)
   const w = c.measureText(SITE).width
-  text(c, siteUrl().replace(/^https?:\/\//, '').replace(/\/$/, ''), X1 - w - 16, 640, dot(20), p.ink2, 'right')
+  if (url) text(c, url.replace(/^https?:\/\//, '').replace(/\/$/, ''), X1 - w - 16, 640, dot(20), p.ink2, 'right')
   text(c, 'ファイルはブラウザの中だけで集計', X0, 640, sans(400, 17), p.ink3)
 }
 
@@ -150,14 +150,15 @@ function heat(c: CanvasRenderingContext2D, m: CardModel, p: Pal) {
   m.facts.forEach((f, k) => text(c, `${f.k}：${f.v}`, X1, 140 + k * 40, sans(700, 22), p.ink2, 'right'))
 }
 
-export async function drawCard(canvas: HTMLCanvasElement, m: CardModel, theme: 'light' | 'dark'): Promise<void> {
+/** url：右下に出す URL。空文字なら出さない（OG 画像用） */
+export async function drawCard(canvas: HTMLCanvasElement, m: CardModel, theme: 'light' | 'dark', url = siteUrl()): Promise<void> {
   await loadFonts(m)
   const p = PALETTE[theme]
   canvas.width = CARD_W
   canvas.height = CARD_H
   const c = canvas.getContext('2d')!
   c.textBaseline = 'alphabetic'
-  frame(c, m, p)
+  frame(c, m, p, url)
   switch (m.kind) {
     case 'year':
       facts(c, m, p, X0, 270, 270, 2, 150, 56)

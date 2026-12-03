@@ -5,6 +5,40 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>視聴履歴分析｜YouTube の視聴履歴をブラウザの中だけで分析</title>
+    <meta name="description" content="Google Takeout で書き出した YouTube の視聴履歴を読み込んで、期間・チャンネル・時間帯ごとの視聴の傾向を集計します。ファイルはブラウザの中だけで処理し、どこにも送信しません。" />
+    <meta name="robots" content="index, follow" />
+    <!-- %SITE_URL% は vite.config.ts のプラグインが VITE_SITE_URL に置き換える -->
+    <link rel="canonical" href="%SITE_URL%" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="視聴履歴分析" />
+    <meta property="og:title" content="視聴履歴分析｜YouTube の視聴履歴をブラウザの中だけで分析" />
+    <meta property="og:description" content="Google Takeout で書き出した YouTube の視聴履歴を読み込んで、期間・チャンネル・時間帯ごとの視聴の傾向を集計します。ファイルはブラウザの中だけで処理し、どこにも送信しません。" />
+    <meta property="og:locale" content="ja_JP" />
+    <meta property="og:url" content="%SITE_URL%" />
+    <!-- OG 画像：架空のサンプルデータで描いた「期間のまとめ」カード（1200×675）。本人のデータは使わない -->
+    <meta property="og:image" content="%SITE_URL%og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="675" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="視聴履歴分析｜YouTube の視聴履歴をブラウザの中だけで分析" />
+    <meta name="twitter:description" content="Google Takeout で書き出した YouTube の視聴履歴を読み込んで、期間・チャンネル・時間帯ごとの視聴の傾向を集計します。ファイルはブラウザの中だけで処理し、どこにも送信しません。" />
+    <meta name="twitter:image" content="%SITE_URL%og.png" />
+    <meta name="theme-color" content="#15233b" />
+
+    <!-- name / description は上の meta と同じ文言。変えるときは両方いっしょに -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "視聴履歴分析",
+        "url": "%SITE_URL%",
+        "inLanguage": "ja",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Web",
+        "description": "Google Takeout で書き出した YouTube の視聴履歴を読み込んで、期間・チャンネル・時間帯ごとの視聴の傾向を集計します。ファイルはブラウザの中だけで処理し、どこにも送信しません。"
+      }
+    </script>
   </head>
   <body>
     <div id="app"></div>

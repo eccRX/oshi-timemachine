@@ -30,17 +30,17 @@ function sameDayLastYear(di: number): number {
 }
 
 /**
- * この日の視聴：その日のすべての記録（コミュニティ投稿を含む）。
+ * この日の視聴：その日の記録（scope で除いたものは出さない）。
  * 年の絞り込みは無視する（「1年前の今日」が選んでいない年になることがある）が、「選んだチャンネルだけ」には従う
  */
 export function dayView(ctx: Ctx, di: number): { di: number; items: DayItem[]; yearAgo: number | null } {
-  const { ds, d, f } = ctx
+  const { ds, d, f, g } = ctx
   const only = f.filterOnly && f.sel.length > 0
   const sel = new Set(f.sel)
   const pick = (day: number) => {
     const out: DayItem[] = []
     for (let i = lowerBound(d.DI, day); i < d.DI.length && d.DI[i] === day; i++) {
-      if (only && !sel.has(ds.c[i])) continue
+      if (!g.inc[i] || (only && !sel.has(ds.c[i]))) continue
       out.push({ i, tm: ds.tm[i], kind: ds.k[i] as Kind, v: ds.v[i], c: ds.c[i] })
     }
     return out

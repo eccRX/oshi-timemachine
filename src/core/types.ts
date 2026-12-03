@@ -1,5 +1,6 @@
 // プロジェクト全体で共有するデータの取り決め。worker とメインスレッドの両方がこの定義に依存する。
-export type Kind = 0 | 1 | 2 // 0 動画 / 1 YouTube Music / 2 コミュニティ投稿
+// 0 動画 / 1 YouTube Music / 2 コミュニティ投稿（2 は解析までで、Dataset には入れない）
+export type Kind = 0 | 1 | 2
 export type DateFormatId = 'ja' | 'en' | 'zh-TW' | 'iso'
 
 /** 解析後の 1 件の記録。tm = 現地時刻を UTC とみなしたときの、1970-01-01 からの分数 */
@@ -41,7 +42,8 @@ export interface DatasetMeta {
   fileName: string
   dateFormat: DateFormatId
   tzLabel: string
-  skipped: { noLink: number }
+  /** posts：コミュニティ投稿。集計しないので件数だけ残す */
+  skipped: { noLink: number; posts: number }
   failed: { count: number; samples: string[] }
 }
 

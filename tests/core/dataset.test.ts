@@ -46,11 +46,11 @@ describe('buildDataset', () => {
     expect(ds.videos[0].title).toBe('新しい')
   })
 
-  it('encodes posts without a video and records meta', () => {
-    const ds = buildDataset(pr([rec({ kind: 2, videoId: null, title: 'お知らせ' })]), 'json', 'w.json')
+  it('keeps videos without an id and records meta', () => {
+    const ds = buildDataset(pr([rec({ videoId: null, title: null })]), 'json', 'w.json')
     expect([...ds.v]).toEqual([-1])
-    expect(GENRES[ds.g[0]]).toBe('コミュニティ投稿')
-    expect(ds.meta).toMatchObject({ source: 'json', fileName: 'w.json', tzLabel: 'JST' })
+    expect(GENRES[ds.g[0]]).toBe('削除済み動画')
+    expect(ds.meta).toMatchObject({ source: 'json', fileName: 'w.json', tzLabel: 'JST', skipped: { noLink: 0, posts: 0 } })
   })
 
   it('falls back to the channel name as key when there is no id', () => {

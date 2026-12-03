@@ -28,7 +28,7 @@ const fresh = computed<HBarRow[]>(() =>
     href: chHref(c),
     n: props.s.cc[c],
     color: colorOf(c),
-    tip: `<b>${esc(chName(c))}</b><br>初回 ${tJP(ds.tm[g.chRecs[c][0]])}<br>この期間 ${fmt(props.s.cc[c])} 回`,
+    tip: `<b>${esc(chName(c))}</b><br>初回 ${tJP(ds.tm[g.value.chRecs[c][0]])}<br>この期間 ${fmt(props.s.cc[c])} 回`,
   })),
 )
 const multiYear = computed(() => f.years.size > 1)

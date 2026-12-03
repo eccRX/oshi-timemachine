@@ -4,7 +4,7 @@ import { LANGS } from '../classify/lang'
 import type { Ctx } from './select'
 
 export interface Breakdown {
-  /** GENRES の index（コミュニティ投稿を含むので A を使う） */
+  /** GENRES の index */
   genres: number[]
   /** index 0 = 個人勢・その他、i+1 = AGENCIES[i] */
   agencies: number[]
@@ -13,12 +13,12 @@ export interface Breakdown {
 }
 
 export function computeBreakdown(ctx: Ctx): Breakdown {
-  const { ds, A, W } = ctx
+  const { ds, W } = ctx
   const genres = new Array<number>(GENRES.length).fill(0)
   const agencies = new Array<number>(AGENCIES.length + 1).fill(0)
   const langs = new Array<number>(LANGS.length).fill(0)
-  for (const i of A) genres[ds.g[i]]++
   for (const i of W) {
+    genres[ds.g[i]]++
     const c = ds.c[i]
     if (c >= 0) agencies[ds.channels[c].agency + 1]++
     const v = ds.v[i]

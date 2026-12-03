@@ -5,6 +5,7 @@ import { useFilter } from '../../composables/useFilter'
 import Ticket from '../gate/Ticket.vue'
 import Tooltip from '../ui/Tooltip.vue'
 import YearRail from './YearRail.vue'
+import ScopeBar from './ScopeBar.vue'
 import SummaryTiles from './SummaryTiles.vue'
 import FunCards from './FunCards.vue'
 import Trends from './Trends.vue'
@@ -34,6 +35,7 @@ const sharing = ref(false)
   </div>
   <YearRail />
   <main class="result">
+    <ScopeBar />
     <p v-if="filtered" class="banner">
       いまは <b>{{ r.f.sel.map(r.chName).join('、') }}</b> だけで集計しています（{{ r.yearsLabel.value }}）。
     </p>

@@ -13,8 +13,28 @@ export interface Derived {
   maxDI: number
 }
 
-/** 全期間のチャンネル別インデックス（動画＋Music のみ。コミュニティ投稿は含まない） */
+/** 集計に含めるもの。true = 含める */
+export interface Scope {
+  /** タイトルに #shorts が付いた動画 */
+  shorts: boolean
+  /** 全期間の視聴が MIN_CH_VIEWS 回未満のチャンネル */
+  minor: boolean
+}
+export const MIN_CH_VIEWS = 10
+/** 画面の初期状態：ショートと、ほとんど見ていないチャンネルは除く */
+export const DEFAULT_SCOPE: Scope = { shorts: false, minor: false }
+const ALL: Scope = { shorts: true, minor: true }
+
+/**
+ * 全期間のチャンネル別インデックス。scope で除いた記録は inc = 0 になり、以降のすべての集計から消える。
+ * 年や「選んだチャンネルだけ」の絞り込みとは別：こちらは何を視聴として数えるかの定義
+ */
 export interface GlobalIndex {
+  scope: Scope
+  /** 記録ごとに 1 = 集計に含める */
+  inc: Uint8Array
+  /** scope で除いた量（画面で「〜を除外中」と示すため） */
+  hidden: { shorts: number; minorChannels: number; minorViews: number }
   chRecs: Int32Array[]
   chTotal: Int32Array
   chFirstYear: Int16Array
@@ -23,7 +43,7 @@ export interface GlobalIndex {
   gtop: number[]
 }
 
-export const isWatch = (ds: Dataset, i: number) => ds.k[i] !== 2
+const G_SHORTS = GENRES.indexOf('ショート')
 
 export function derive(ds: Dataset): Derived {
   const n = ds.tm.length
@@ -60,15 +80,35 @@ export function topK(arr: ArrayLike<number>, k: number): number[] {
   return idx.slice(0, k)
 }
 
-export function buildGlobalIndex(ds: Dataset, d: Derived): GlobalIndex {
+export function buildGlobalIndex(ds: Dataset, d: Derived, scope: Scope = ALL): GlobalIndex {
+  const n = ds.tm.length
   const nch = ds.channels.length
+  const inc = new Uint8Array(n)
+  let shorts = 0
+  for (let i = 0; i < n; i++) {
+    if (ds.g[i] === G_SHORTS && !scope.shorts) shorts++
+    else inc[i] = 1
+  }
+  // チャンネルの回数はショートの設定を反映したあとで数える
   const chTotal = new Int32Array(nch)
-  for (let i = 0; i < ds.tm.length; i++) if (isWatch(ds, i) && ds.c[i] >= 0) chTotal[ds.c[i]]++
-  const chRecs = Array.from(chTotal, (n) => new Int32Array(n))
+  for (let i = 0; i < n; i++) if (inc[i] && ds.c[i] >= 0) chTotal[ds.c[i]]++
+  let minorChannels = 0
+  let minorViews = 0
+  if (!scope.minor) {
+    for (let c = 0; c < nch; c++) {
+      if (chTotal[c] === 0 || chTotal[c] >= MIN_CH_VIEWS) continue
+      minorChannels++
+      minorViews += chTotal[c]
+      chTotal[c] = 0
+    }
+    // チャンネル不明の記録（削除済み動画など）はチャンネル単位で判断できないので残す
+    for (let i = 0; i < n; i++) if (inc[i] && ds.c[i] >= 0 && chTotal[ds.c[i]] === 0) inc[i] = 0
+  }
+  const chRecs = Array.from(chTotal, (k) => new Int32Array(k))
   const fill = new Int32Array(nch)
-  for (let i = 0; i < ds.tm.length; i++) {
+  for (let i = 0; i < n; i++) {
     const c = ds.c[i]
-    if (isWatch(ds, i) && c >= 0) chRecs[c][fill[c]++] = i
+    if (inc[i] && c >= 0) chRecs[c][fill[c]++] = i
   }
   const chFirstYear = new Int16Array(nch)
   const chMainGenre = new Uint8Array(nch).fill(GENRES.indexOf('その他'))
@@ -82,5 +122,5 @@ export function buildGlobalIndex(ds: Dataset, d: Derived): GlobalIndex {
     for (let g = 1; g < gc.length; g++) if (gc[g] > gc[b]) b = g
     chMainGenre[c] = b
   })
-  return { chRecs, chTotal, chFirstYear, chMainGenre, gtop: topK(chTotal, 8) }
+  return { scope, inc, hidden: { shorts, minorChannels, minorViews }, chRecs, chTotal, chFirstYear, chMainGenre, gtop: topK(chTotal, 8) }
 }

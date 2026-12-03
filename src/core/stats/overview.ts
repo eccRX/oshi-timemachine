@@ -3,7 +3,6 @@ import type { Ctx } from './select'
 
 export interface Overview {
   total: number
-  posts: number
   music: number
   videos: number
   channels: number
@@ -19,7 +18,7 @@ export interface Overview {
 const dayOf = (y: number, m: number, d: number) => Math.round(Date.UTC(y, m, d) / 86400000)
 
 export function computeOverview(ctx: Ctx, b: Counts): Overview {
-  const { ds, d, f, A, W } = ctx
+  const { ds, d, f, g, W } = ctx
   let music = 0
   for (const i of W) if (ds.k[i] === 1) music++
   let videos = 0
@@ -45,7 +44,7 @@ export function computeOverview(ctx: Ctx, b: Counts): Overview {
       const chs = new Set<number>()
       let total = 0
       for (let i = 0; i < ds.tm.length; i++) {
-        if (d.Y[i] !== y || ds.k[i] === 2 || (only && !sel.has(ds.c[i]))) continue
+        if (d.Y[i] !== y || !g.inc[i] || (only && !sel.has(ds.c[i]))) continue
         total++
         if (ds.c[i] >= 0) chs.add(ds.c[i])
       }
@@ -54,7 +53,6 @@ export function computeOverview(ctx: Ctx, b: Counts): Overview {
   }
   return {
     total: W.length,
-    posts: A.length - W.length,
     music,
     videos,
     channels,

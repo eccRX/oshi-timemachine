@@ -53,8 +53,8 @@ function step(n: number) {
           <span class="t dot">{{ hmJP(x.tm) }}</span>
           <span class="body">
             <span v-if="x.kind === 1" class="badge">Music</span>
-            <a v-if="x.kind !== 2 && vHref(x.v)" class="ttl" :href="vHref(x.v)" target="_blank" rel="noopener">{{ vTitle(x.v) }}</a>
-            <span v-else class="ttl" :class="{ post: x.kind === 2 }">{{ x.kind === 2 ? 'コミュニティ投稿' : vTitle(x.v) }}</span>
+            <a v-if="vHref(x.v)" class="ttl" :href="vHref(x.v)" target="_blank" rel="noopener">{{ vTitle(x.v) }}</a>
+            <span v-else class="ttl">{{ vTitle(x.v) }}</span>
             <a v-if="chHref(x.c)" class="ch" :href="chHref(x.c)" target="_blank" rel="noopener">{{ chName(x.c) }}</a>
             <span v-else class="ch">{{ chName(x.c) }}</span>
           </span>
@@ -172,8 +172,5 @@ li::before {
   margin-bottom: 2px;
   color: var(--surface-1);
   background: var(--s2);
-}
-.post {
-  color: var(--text-secondary);
 }
 </style>

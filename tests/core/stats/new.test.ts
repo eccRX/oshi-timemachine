@@ -14,10 +14,9 @@ describe('dayView', () => {
   ])
   const ctx = ctxOf(ds)
 
-  it('lists every record of the day in time order, including posts', () => {
+  it('lists the views of the day in time order, without posts', () => {
     const r = dayView(ctx, di('2025-03-06'))
-    expect(r.items.map((x) => x.tm)).toEqual([minOf('2025-03-06 08:00'), minOf('2025-03-06 12:00'), minOf('2025-03-06 22:00')])
-    expect(r.items.map((x) => x.kind)).toEqual([0, 2, 0])
+    expect(r.items.map((x) => x.tm)).toEqual([minOf('2025-03-06 08:00'), minOf('2025-03-06 22:00')])
   })
   it('links to the same day one year earlier only when it has records', () => {
     expect(dayView(ctx, di('2025-03-06')).yearAgo).toBe(di('2024-03-06'))

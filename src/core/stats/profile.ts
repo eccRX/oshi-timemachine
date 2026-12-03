@@ -1,4 +1,4 @@
-import type { Dataset } from '../types'
+import type { GlobalIndex } from '../derive'
 import type { Ctx } from './select'
 
 /** チャンネルの「初回視聴」の記録。すべて全期間を基準にする（絞り込みの影響を受けない） */
@@ -20,12 +20,13 @@ export interface Profile {
   fromStart: boolean
 }
 
-const cache = new WeakMap<Dataset, Map<number, Profile | null>>()
+// scope ごとに g が作り直されるので、g を key にする
+const cache = new WeakMap<GlobalIndex, Map<number, Profile | null>>()
 
 export function channelProfile(ctx: Ctx, c: number): Profile | null {
   const { ds, d, g } = ctx
-  let m = cache.get(ds)
-  if (!m) cache.set(ds, (m = new Map()))
+  let m = cache.get(g)
+  if (!m) cache.set(g, (m = new Map()))
   if (m.has(c)) return m.get(c)!
   const a = g.chRecs[c]
   if (!a || !a.length) {
@@ -35,7 +36,7 @@ export function channelProfile(ctx: Ctx, c: number): Profile | null {
   const i0 = a[0]
   const before: number[] = []
   for (let j = i0 - 1; j >= 0 && before.length < 3; j--) {
-    if (ds.k[j] === 2 || ds.c[j] === c) continue
+    if (!g.inc[j] || ds.c[j] === c) continue
     if (ds.tm[i0] - ds.tm[j] > 24 * 60) break
     before.push(j)
   }

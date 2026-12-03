@@ -7,7 +7,7 @@ import { useResult } from '../../composables/useFilter'
 import SectionHead from '../ui/SectionHead.vue'
 
 const props = defineProps<{ s: Stats }>()
-const { ds, d, f, isAll, yearsLabel, chName, vTitle, vHref } = useResult()
+const { ds, d, f, scope, isAll, yearsLabel, chName, vTitle, vHref } = useResult()
 
 interface Fact {
   lab: string
@@ -76,7 +76,11 @@ const facts = computed<Fact[]>(() => {
         .join('、')}`,
     },
     { lab: '削除・非公開になった動画', big: `${fmt(s.removed)} 回分`, note: 'タイトルが残っておらず、URL だけが記録されている' },
-    { lab: 'ショート／コミュニティ投稿', big: `${fmt(s.shorts)} ／ ${fmt(s.posts)}`, note: `YouTube Music は ${fmt(s.music)} 回` },
+    {
+      lab: 'YouTube Music',
+      big: `${fmt(s.music)} 回`,
+      note: scope.shorts ? `ショート（#shorts 付き）は ${fmt(s.shorts)} 回` : 'ショートは集計に含めていません',
+    },
   ]
   return out
 })

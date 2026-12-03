@@ -1,5 +1,5 @@
 import { computed, inject, provide, reactive, type ComputedRef, type InjectionKey } from 'vue'
-import { buildGlobalIndex, derive, type Derived, type GlobalIndex } from '../core/derive'
+import { DEFAULT_SCOPE, buildGlobalIndex, derive, type Derived, type GlobalIndex, type Scope } from '../core/derive'
 import { computeAll, type MaybeStats, type Stats } from '../core/stats'
 import { SLOTS, colorOf as colorOfRaw, makeCtx, type Ctx, type FilterState } from '../core/stats/select'
 import type { Dataset } from '../core/types'
@@ -8,12 +8,23 @@ import { ytC, ytV } from '../core/format'
 export const MAX_SEL = 8
 
 /** 結果ページの絞り込み状態と集計。ResultPage で 1 回だけ作り、子コンポーネントは useResult() で受け取る */
-export function useFilter(ds: Dataset, d: Derived = derive(ds), g: GlobalIndex = buildGlobalIndex(ds, d)) {
+export function useFilter(ds: Dataset, d: Derived = derive(ds)) {
   const f = reactive<FilterState>({ years: new Set(d.years), sel: [], slot: new Map(), filterOnly: false })
+  // 何を視聴として数えるか（ショート、ほとんど見ていないチャンネル）。切り替えると全期間の索引から作り直す
+  const scope = reactive<Scope>({ ...DEFAULT_SCOPE })
+  const gCache = new Map<string, GlobalIndex>()
+  /** scope ごとの索引（組み合わせは 4 通りなので作ったものは取っておく） */
+  function indexFor(sc: Scope): GlobalIndex {
+    const key = `${sc.shorts}/${sc.minor}`
+    let x = gCache.get(key)
+    if (!x) gCache.set(key, (x = buildGlobalIndex(ds, d, { shorts: sc.shorts, minor: sc.minor })))
+    return x
+  }
+  const g = computed<GlobalIndex>(() => indexFor(scope))
 
   // 集計ループの中では reactive proxy に触らない：毎回プレーンなオブジェクトのスナップショットを取る
   const snapshot = (): FilterState => ({ years: new Set(f.years), sel: [...f.sel], slot: new Map(f.slot), filterOnly: f.filterOnly })
-  const ctx = computed<Ctx>(() => makeCtx(ds, d, g, snapshot()))
+  const ctx = computed<Ctx>(() => makeCtx(ds, d, g.value, snapshot()))
   const stats = computed<MaybeStats>(() => computeAll(ctx.value))
   const isAll = computed(() => f.years.size === d.years.length)
 
@@ -46,11 +57,20 @@ export function useFilter(ds: Dataset, d: Derived = derive(ds), g: GlobalIndex =
   function setFilterOnly(b: boolean) {
     f.filterOnly = b
   }
-  const colorOf = (c: number) => colorOfRaw(c, f, g)
+  function setScope(k: keyof Scope, b: boolean) {
+    scope[k] = b
+    // 除外したチャンネルが選択に残っていると、比較欄が空のまま残る
+    for (const c of [...f.sel]) if (g.value.chTotal[c] === 0) toggleSel(c)
+  }
+  const colorOf = (c: number) => colorOfRaw(c, f, g.value)
 
-  // 年ごとの視聴回数（動画＋Music）。期間の軌道に表示する
-  const yearCount = new Map<number, number>()
-  for (let i = 0; i < ds.tm.length; i++) if (ds.k[i] !== 2) yearCount.set(d.Y[i], (yearCount.get(d.Y[i]) ?? 0) + 1)
+  // 年ごとの視聴回数。期間の軌道に表示する
+  const yearCount = computed(() => {
+    const m = new Map<number, number>()
+    const inc = g.value.inc
+    for (let i = 0; i < ds.tm.length; i++) if (inc[i]) m.set(d.Y[i], (m.get(d.Y[i]) ?? 0) + 1)
+    return m
+  })
 
   const yearsLabel = computed(() => (isAll.value ? '全期間' : [...f.years].sort().join('、') + '年'))
   const chName = (c: number) => (c >= 0 ? ds.channels[c].name : '（チャンネル不明）')
@@ -63,6 +83,9 @@ export function useFilter(ds: Dataset, d: Derived = derive(ds), g: GlobalIndex =
     d,
     g,
     f,
+    scope,
+    setScope,
+    indexFor,
     ctx,
     stats,
     isAll,

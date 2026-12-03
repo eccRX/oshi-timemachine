@@ -6,7 +6,6 @@ export const GENRES = [
   '配信・実況',
   '切り抜き',
   'ASMR',
-  'コミュニティ投稿',
   'ショート',
   'ライブカメラ',
   '予告・アニメ',
@@ -19,7 +18,8 @@ const G = (name: Genre) => GENRES.indexOf(name)
 // 旧サイトの build_data.py の RULES を移植。個人向けの調整（神椿専用）と事務所名（事務所 ≠ ジャンル）は除いた。上から順に照合し、先に一致したものを採用
 const RULES: [number, RegExp][] = [
   [G('ライブカメラ'), /ライブカメラ|LIVE ?CAMERA|live ?cam/i],
-  [G('ショート'), /#shorts/i],
+  // Takeout はショートかどうかを記録しない（URL も通常の watch?v=）。タイトルのタグでしか判別できない
+  [G('ショート'), /[#＃]shorts?\b/i],
   [G('ASMR'), /ASMR|KU100|耳かき|囁き|シチュエーションボイス|男性向け/i],
   [G('切り抜き'), /切り抜き|切抜|熟肉|烤肉|翻譯|翻訳|精華|中文|まとめ|字幕/i],
   [
@@ -33,7 +33,6 @@ const CLIP_CH = /切り抜き|切抜|烤肉|熟肉|翻訳|精華/
 
 function genreOf(r: RawRecord): number {
   if (r.kind === 1) return G('音楽')
-  if (r.kind === 2) return G('コミュニティ投稿')
   if (!r.title) return G('削除済み動画')
   for (const [g, rx] of RULES) if (rx.test(r.title)) return g
   const ch = r.channelName ?? ''
@@ -57,7 +56,7 @@ export function classifyGenres(records: RawRecord[]): Uint8Array {
     if (!c) perCh.set(k, (c = new Array(GENRES.length).fill(0)))
     c[out[i]]++
   })
-  const skip = new Set([G('その他'), G('削除済み動画'), G('コミュニティ投稿')])
+  const skip = new Set([G('その他'), G('削除済み動画')])
   const notCand = new Set([...skip, G('ショート'), G('ライブカメラ')])
   records.forEach((r, i) => {
     if (out[i] !== G('その他') || (!r.channelName && !r.channelId)) return

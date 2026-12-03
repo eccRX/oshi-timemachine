@@ -27,9 +27,13 @@ describe('classifyGenres', () => {
     expect(GENRES[classifyOne(null)]).toBe('削除済み動画')
   })
 
-  it('uses the kind for music and posts', () => {
+  it('uses the kind for music', () => {
     expect(GENRES[classifyOne('なんでも', 'ch', 1)]).toBe('音楽')
-    expect(GENRES[classifyOne('お知らせ', 'ch', 2)]).toBe('コミュニティ投稿')
+  })
+  it('detects shorts by the hashtag only', () => {
+    expect(GENRES[classifyOne('猫 #Short')]).toBe('ショート')
+    expect(GENRES[classifyOne('猫 ＃shorts かわいい')]).toBe('ショート')
+    expect(GENRES[classifyOne('#shortcake の作り方')]).not.toBe('ショート')
   })
 
   it('does not treat agency names as a genre', () => {

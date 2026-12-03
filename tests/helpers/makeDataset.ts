@@ -1,5 +1,5 @@
 import { buildDataset } from '../../src/core/dataset'
-import { buildGlobalIndex, derive } from '../../src/core/derive'
+import { buildGlobalIndex, derive, type Scope } from '../../src/core/derive'
 import { makeCtx, type FilterState } from '../../src/core/stats/select'
 import type { Dataset, Kind, RawRecord } from '../../src/core/types'
 
@@ -37,9 +37,10 @@ export function makeDataset(specs: Spec[]): Dataset {
 
 export const emptyFilter = (years: number[]): FilterState => ({ years: new Set(years), sel: [], slot: new Map(), filterOnly: false })
 
-export function ctxOf(ds: Dataset, f?: Partial<FilterState>) {
+/** scope を省略するとすべての記録を含める（既存のテストは除外ルールと無関係に書かれている） */
+export function ctxOf(ds: Dataset, f?: Partial<FilterState>, scope?: Scope) {
   const d = derive(ds)
-  const g = buildGlobalIndex(ds, d)
+  const g = buildGlobalIndex(ds, d, scope)
   return makeCtx(ds, d, g, { ...emptyFilter(d.years), ...f })
 }
 

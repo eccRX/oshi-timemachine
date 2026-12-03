@@ -9,7 +9,8 @@ const channelKey = (r: RawRecord) => r.channelId ?? r.channelName ?? ''
 
 /** ParseResult → コンパクトな並列配列。records は tm の昇順に並んでいること */
 export function buildDataset(r: ParseResult, source: 'html' | 'json', fileName: string): Dataset {
-  const recs = r.records
+  // コミュニティ投稿は動画の視聴ではないので集計から外す（件数だけ meta に残す）
+  const recs = r.records.filter((x) => x.kind !== 2)
   const n = recs.length
   const tm = new Int32Array(n)
   const v = new Int32Array(n).fill(-1)
@@ -38,7 +39,7 @@ export function buildDataset(r: ParseResult, source: 'html' | 'json', fileName: 
       if (x.channelName) channels[ci].name = x.channelName
       c[i] = ci
     }
-    if (x.kind !== 2 && x.videoId) {
+    if (x.videoId) {
       let vi = vIdx.get(x.videoId)
       if (vi === undefined) {
         vIdx.set(x.videoId, (vi = videos.length))
@@ -61,6 +62,13 @@ export function buildDataset(r: ParseResult, source: 'html' | 'json', fileName: 
     g,
     channels,
     videos,
-    meta: { source, fileName, dateFormat: r.dateFormat, tzLabel: r.tzLabel, skipped: r.skipped, failed: r.failed },
+    meta: {
+      source,
+      fileName,
+      dateFormat: r.dateFormat,
+      tzLabel: r.tzLabel,
+      skipped: { noLink: r.skipped.noLink, posts: r.records.length - n },
+      failed: r.failed,
+    },
   }
 }

@@ -11,10 +11,10 @@ const { ds, d, g, ctx, colorOf, chName, chHref, vTitle, vHref } = useResult()
 const rows = computed(() =>
   clipGateway(ctx.value).map((x) => ({
     ...x,
-    first: dJP(d.DI[g.chRecs[x.c][0]]),
+    first: dJP(d.DI[g.value.chRecs[x.c][0]]),
     clipDay: dJP(d.DI[x.clipI]),
     v: ds.v[x.clipI],
-    total: g.chTotal[x.c],
+    total: g.value.chTotal[x.c],
   })),
 )
 </script>

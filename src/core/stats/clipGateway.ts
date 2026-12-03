@@ -1,6 +1,6 @@
 import { mentionsAgency } from '../classify/agency'
 import { GENRES } from '../classify/genre'
-import type { Dataset } from '../types'
+import type { GlobalIndex } from '../derive'
 import type { Ctx } from './select'
 
 /** 切り抜きからの沼落ち（推定）：ある人に触れた切り抜きを先に見て、そのあと初めて本人のチャンネルを見たもの */
@@ -15,7 +15,8 @@ export interface Gateway {
 const G_CLIP = GENRES.indexOf('切り抜き')
 const MIN_VIEWS = 20
 const MAX_GAP_MIN = 180 * 1440
-const cache = new WeakMap<Dataset, Gateway[]>()
+// scope ごとに g が作り直されるので、g を key にする
+const cache = new WeakMap<GlobalIndex, Gateway[]>()
 
 /** チャンネル名 → タイトル照合に使う別名（「領国つかさ / Tsukasa Ryogoku」→ 2 つ）。事務所名は含めない */
 export function aliasesOf(name: string): string[] {
@@ -26,10 +27,10 @@ export function aliasesOf(name: string): string[] {
     .map((s) => s.toLowerCase())
 }
 
-/** 全期間で 1 回だけ計算する（絞り込みの影響を受けない） */
+/** 全期間で 1 回だけ計算する（年やチャンネルの絞り込みの影響は受けず、scope だけに従う） */
 export function clipGateway(ctx: Ctx): Gateway[] {
   const { ds, d, g } = ctx
-  const hit = cache.get(ds)
+  const hit = cache.get(g)
   if (hit) return hit
 
   // 2 つ以上のチャンネルで共有される別名（グループ名、「公式」など）は誰のことか判別できないので使わない
@@ -46,7 +47,7 @@ export function clipGateway(ctx: Ctx): Gateway[] {
 
   const found = new Map<number, Gateway>()
   for (let i = 0; i < ds.tm.length; i++) {
-    if (ds.k[i] === 2 || ds.g[i] !== G_CLIP) continue
+    if (!g.inc[i] || ds.g[i] !== G_CLIP) continue
     const v = ds.v[i]
     const title = v >= 0 ? ds.videos[v].title?.toLowerCase() : null
     if (!title) continue
@@ -58,6 +59,6 @@ export function clipGateway(ctx: Ctx): Gateway[] {
     }
   }
   const out = [...found.values()].sort((a, b) => g.chTotal[b.c] - g.chTotal[a.c])
-  cache.set(ds, out)
+  cache.set(g, out)
   return out
 }

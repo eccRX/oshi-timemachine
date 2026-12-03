@@ -63,6 +63,6 @@ export function compareChannels(ctx: Ctx, sel: number[]): { panels: ComparePanel
     return { c, n: recs.length, mon, hours, wd, days: days.size, videos: vc.size, vc, vf, vl, night, tv, tn, gap, pkM, pkN }
   })
   let totalW = 0
-  for (let i = 0; i < ds.tm.length; i++) if (ds.k[i] !== 2 && f.years.has(d.Y[i])) totalW++
+  for (let i = 0; i < ds.tm.length; i++) if (g.inc[i] && f.years.has(d.Y[i])) totalW++
   return { panels, totalW }
 }

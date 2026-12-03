@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { computeAll } from '../../../src/core/stats'
 import { colorOf, selectRecords } from '../../../src/core/stats/select'
-import { derive } from '../../../src/core/derive'
+import { buildGlobalIndex, derive } from '../../../src/core/derive'
 import { chIndex, ctxOf, di, emptyFilter, makeDataset } from '../../helpers/makeDataset'
 
 const ds = makeDataset([
@@ -31,7 +31,6 @@ describe('computeAll (part 1)', () => {
 
   it('computes overview tiles', () => {
     expect(s.total).toBe(5)
-    expect(s.posts).toBe(1)
     expect(s.channels).toBe(2)
     expect(s.videos).toBe(4)
     expect(s.activeDays).toBe(3)
@@ -95,13 +94,13 @@ describe('selectRecords', () => {
   it('keeps only selected channels when filterOnly is on', () => {
     const d = derive(ds)
     const a = chIndex(ds, 'A')
-    const { W } = selectRecords(ds, d, { ...emptyFilter([2024]), sel: [a], filterOnly: true })
+    const W = selectRecords(ds, d, buildGlobalIndex(ds, d), { ...emptyFilter([2024]), sel: [a], filterOnly: true })
     expect(W.length).toBe(3)
     expect([...W].every((i) => ds.c[i] === a)).toBe(true)
   })
   it('filters by year', () => {
     const d = derive(ds)
-    expect(selectRecords(ds, d, emptyFilter([2025])).A.length).toBe(0)
+    expect(selectRecords(ds, d, buildGlobalIndex(ds, d), emptyFilter([2025])).length).toBe(0)
   })
 })
 

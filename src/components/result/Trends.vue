@@ -21,7 +21,7 @@ const bars = computed(() =>
 )
 const stack = computed(() => {
   const s = props.s
-  const chs = f.sel.length ? f.sel : g.gtop
+  const chs = f.sel.length ? f.sel : g.value.gtop
   const totals = s.months.map((m) => s.monMap.get(m) ?? 0)
   const ser = chs.map((c) => ({ name: chName(c), color: colorOf(c), vals: s.months.map((m) => s.monCh.get(m)?.get(c) ?? 0) }))
   const other = { name: 'その他', color: '--other', vals: totals.map((t, k) => t - ser.reduce((a, x) => a + x.vals[k], 0)) }

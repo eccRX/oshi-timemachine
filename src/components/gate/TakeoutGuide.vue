@@ -8,7 +8,7 @@
       <li>「選択をすべて解除」を押して、「YouTube と YouTube Music」だけにチェック</li>
       <li>「YouTube のすべてのデータが含まれます」を開いて、「履歴」だけを選ぶ</li>
       <li>（おすすめ）「複数の形式」で、履歴の形式を JSON にする</li>
-      <li>エクスポートして、メールで届いた zip（または tgz）を展開せずにそのままここへ</li>
+      <li>エクスポートして、メールで届いた zip を展開し、「YouTube と YouTube Music」→「履歴」フォルダの watch-history.json（または .html）をここへ</li>
     </ol>
     <p class="note">書き出しには数分〜数時間かかることがあります。</p>
   </details>

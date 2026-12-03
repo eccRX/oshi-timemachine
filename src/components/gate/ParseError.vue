@@ -4,13 +4,11 @@ import type { LoadError } from '../../composables/useDataset'
 defineProps<{ error: LoadError }>()
 
 const MESSAGES: Record<LoadError['code'], string> = {
-  notTakeout:
-    'Google Takeout の視聴履歴ではないようです。watch-history.html／watch-history.json、または Takeout の .zip／.tgz をそのまま選んでください。',
+  notTakeout: 'Google Takeout の視聴履歴ではないようです。watch-history.html か watch-history.json を選んでください。',
   unknownDateFormat:
     'この言語設定の Takeout はまだ読めません。Takeout で履歴の形式を「JSON」にして書き出し直すと読めます。',
-  zipNoHistory:
-    'このファイルの中に watch-history が見つかりませんでした。Takeout が複数のファイルに分割されている場合は、ほかのファイルも試してください。見つからないときは「YouTube と YouTube Music」の「履歴」を含めて書き出し直してください。',
-  zipUnsupported: 'この圧縮ファイルは読めませんでした（壊れているか、途中までしかダウンロードされていない可能性があります）。展開してから中の watch-history.html を選んでください。',
+  archive:
+    '圧縮ファイル（.zip／.tgz）のままでは読み込めません。展開して、中の「YouTube と YouTube Music」→「履歴」フォルダにある watch-history.html か watch-history.json を選んでください。',
   empty: '視聴記録が 1 件もありませんでした。',
   internal: '読み込み中に予期しないエラーが起きました：',
 }

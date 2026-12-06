@@ -3,6 +3,7 @@ import { defineAsyncComponent } from 'vue'
 import { useDataset } from './composables/useDataset'
 import { useTheme } from './composables/useTheme'
 import Gate from './components/gate/Gate.vue'
+import LinkMenu from './components/LinkMenu.vue'
 
 // 結果ページ（グラフ一式で大きい）はファイルを読み終えてから読み込む
 const ResultPage = defineAsyncComponent(() => import('./components/result/ResultPage.vue'))
@@ -18,6 +19,7 @@ const { toggle, isDark } = useTheme()
     <button type="button" class="ghost" :aria-label="isDark() ? 'ライトテーマにする' : 'ダークテーマにする'" @click="toggle">
       {{ isDark() ? 'ライト' : 'ダーク' }}
     </button>
+    <LinkMenu />
   </div>
   <ResultPage v-if="status === 'ready' && dataset" :key="dataset.meta.fileName + dataset.tm.length" :ds="dataset" />
   <Gate v-else />
@@ -53,13 +55,14 @@ const { toggle, isDark } = useTheme()
   color: var(--text-primary);
   border-color: var(--text-tertiary);
 }
-/* 幅 360px の端末でもロゴとボタン 2 つが 1 行に収まるように、本文と同じ余白にそろえる */
+/* 幅 360px の端末でもロゴとボタン 3 つ（リンクはアイコンのみ）が 1 行に収まるように、本文と同じ余白にそろえ、間隔とボタンの左右余白を詰める */
 @media (max-width: 560px) {
   .topbar {
+    gap: 6px;
     padding: 12px 14px 0;
   }
   .ghost {
-    padding: 5px 10px;
+    padding: 5px 8px;
   }
 }
 </style>

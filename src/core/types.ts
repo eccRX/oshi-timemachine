@@ -17,8 +17,11 @@ export interface ParseResult {
   records: RawRecord[]
   dateFormat: DateFormatId
   tzLabel: string
-  /** 想定内のスキップ（リンクのない項目：削除済みの投稿、ショート動画作成ツールなど） */
-  skipped: { noLink: number }
+  /**
+   * 想定内のスキップ。noLink：リンクのない項目（削除済みの投稿、ショート動画作成ツールなど）。
+   * ads：広告の記録（JSON の details 付き。今のところ JSON だけ）
+   */
+  skipped: { noLink: number; ads?: number }
   /** 想定外の失敗（日付を解析できないなど）。samples は画面に出すだけで、どこにも送らない */
   failed: { count: number; samples: string[] }
 }

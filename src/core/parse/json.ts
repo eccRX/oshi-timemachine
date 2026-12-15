@@ -6,6 +6,8 @@ interface JsonItem {
   title?: string
   titleUrl?: string
   subtitles?: { name?: string; url?: string }[]
+  /** 広告の記録にだけ付く（例：[{ name: "From Google Ads" }]）。視聴ではないので数えない */
+  details?: { name?: string }[]
   time?: string
 }
 
@@ -42,8 +44,13 @@ export function parseTakeoutJson(text: string, tzOffsetMin: (utcMs: number) => n
 
   const records: RawRecord[] = []
   let noLink = 0
+  let ads = 0
   const failed = { count: 0, samples: [] as string[] }
   for (const it of data as JsonItem[]) {
+    if (Array.isArray(it?.details) && it.details.length > 0) {
+      ads++
+      continue
+    }
     const ms = Date.parse(it?.time ?? '')
     if (!Number.isFinite(ms)) {
       failed.count++
@@ -75,5 +82,5 @@ export function parseTakeoutJson(text: string, tzOffsetMin: (utcMs: number) => n
   } catch {
     /* 取得できなければ UTC のまま */
   }
-  return { records, dateFormat: 'iso', tzLabel, skipped: { noLink }, failed }
+  return { records, dateFormat: 'iso', tzLabel, skipped: { noLink, ads }, failed }
 }

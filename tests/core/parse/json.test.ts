@@ -60,4 +60,18 @@ describe('detectFormat', () => {
     expect(detectFormat('<!DOCTYPE html><html')).toBe('html')
     expect(detectFormat('PK\x03\x04')).toBeNull()
   })
+
+  it('skips ad records (items with details) instead of counting them as views', () => {
+    const ad = {
+      header: 'YouTube',
+      title: 'Watched Some Ad',
+      titleUrl: 'https://www.youtube.com/watch?v=ADADADADAD1',
+      time: '2024-05-01T00:00:00.000Z',
+      details: [{ name: 'From Google Ads' }],
+    }
+    const view = { ...ad, title: 'Watched Real Video', titleUrl: 'https://www.youtube.com/watch?v=VVVVVVVVVV1', details: undefined }
+    const r = parseTakeoutJson(JSON.stringify([ad, ad, view]), () => 0)
+    expect(r.records.map((x) => x.videoId)).toEqual(['VVVVVVVVVV1'])
+    expect(r.skipped.ads).toBe(2)
+  })
 })

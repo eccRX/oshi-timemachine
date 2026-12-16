@@ -15,7 +15,7 @@
   --line: #c9d8cf;
   --text-primary: #15233b;
   --text-secondary: #4c5a70;
-  --text-tertiary: #7a8698;
+  --text-tertiary: #636d7b; /* 背景 #e9f1ec に対して 4.5:1 以上（WCAG AA） */
   --stamp: #b8185a;
   --ticket: #dcebe3;
   --ticket-pattern: #c6dcd0;
@@ -28,7 +28,7 @@
   :root:where(:not([data-theme='light'])) {
     color-scheme: dark;
     --bg: #0d1726; --surface-1: #142236; --surface-2: #1a2b42; --line: #283c57;
-    --text-primary: #e8eef6; --text-secondary: #a5b2c6; --text-tertiary: #74839a;
+    --text-primary: #e8eef6; --text-secondary: #a5b2c6; --text-tertiary: #7a8aa1;
     --stamp: #ff6fa5; --ticket: #1b3040; --ticket-pattern: #22394b; --stripe: #05080d; --bar: #338ced;
     --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263; --other: #5c5c5c;
     --q0: #1c2c41; --q1: #0e3d7e; --q2: #1757ac; --q3: #2370cd; --q4: #519ced; --q5: #9dc8f7;
@@ -37,7 +37,7 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
   --bg: #0d1726; --surface-1: #142236; --surface-2: #1a2b42; --line: #283c57;
-  --text-primary: #e8eef6; --text-secondary: #a5b2c6; --text-tertiary: #74839a;
+  --text-primary: #e8eef6; --text-secondary: #a5b2c6; --text-tertiary: #7a8aa1;
   --stamp: #ff6fa5; --ticket: #1b3040; --ticket-pattern: #22394b; --stripe: #05080d; --bar: #338ced;
   --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263; --other: #5c5c5c;
   --q0: #1c2c41; --q1: #0e3d7e; --q2: #1757ac; --q3: #2370cd; --q4: #519ced; --q5: #9dc8f7;

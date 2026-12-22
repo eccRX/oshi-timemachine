@@ -7,6 +7,10 @@ import { ParseError } from './errors'
 
 const HEADER_RX = /mdl-typography--title">([\s\S]*?)<br>/
 const BODY_RX = /mdl-typography--body-1">([\s\S]*?)<\/div>/
+const CAPTION_RX = /mdl-typography--caption">([\s\S]*?)<\/div>/
+// caption は「<b>見出し</b><br>&emsp;値」の段の並び。普通の視聴は「サービス」「記録されている理由」の 2 段だけで、
+// 広告の記録には「Details: From Google Ads」の段が加わる（JSON の details に当たる）。見出しの文言は言語で変わるので段の数で判定する
+const isAd = (cell: string) => (CAPTION_RX.exec(cell)?.[1].split('<b>').length ?? 0) - 1 > 2
 const LINK_RX = /<a href="([^"]*)">([\s\S]*?)<\/a>/g
 const VID_RX = /[?&]v=([\w-]{11})/
 
@@ -51,10 +55,15 @@ export function parseTakeoutHtml(text: string, onProgress?: (ratio: number) => v
   const records: RawRecord[] = []
   const tzCount = new Map<string, number>()
   let noLink = 0
+  let ads = 0
   const failed = { count: 0, samples: [] as string[] }
 
   for (let i = 0; i < cells.length; i++) {
     if (onProgress && i % 2000 === 0) onProgress(i / cells.length)
+    if (isAd(cells[i])) {
+      ads++
+      continue
+    }
     const body = bodies[i]
     const date = parseLocalDate(dateText(body), fmt)
     if (!date) {
@@ -96,5 +105,5 @@ export function parseTakeoutHtml(text: string, onProgress?: (ratio: number) => v
   tzCount.forEach((n, tz) => {
     if (n > best) [best, tzLabel] = [n, tz]
   })
-  return { records, dateFormat: fmt, tzLabel, skipped: { noLink }, failed }
+  return { records, dateFormat: fmt, tzLabel, skipped: { noLink, ads }, failed }
 }

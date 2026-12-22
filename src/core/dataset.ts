@@ -67,7 +67,7 @@ export function buildDataset(r: ParseResult, source: 'html' | 'json', fileName: 
       fileName,
       dateFormat: r.dateFormat,
       tzLabel: r.tzLabel,
-      skipped: { noLink: r.skipped.noLink, posts: r.records.length - n },
+      skipped: { noLink: r.skipped.noLink, posts: r.records.length - n, ads: r.skipped.ads ?? 0 },
       failed: r.failed,
     },
   }

@@ -50,7 +50,12 @@ describe('buildDataset', () => {
     const ds = buildDataset(pr([rec({ videoId: null, title: null })]), 'json', 'w.json')
     expect([...ds.v]).toEqual([-1])
     expect(GENRES[ds.g[0]]).toBe('削除済み動画')
-    expect(ds.meta).toMatchObject({ source: 'json', fileName: 'w.json', tzLabel: 'JST', skipped: { noLink: 0, posts: 0 } })
+    expect(ds.meta).toMatchObject({ source: 'json', fileName: 'w.json', tzLabel: 'JST', skipped: { noLink: 0, posts: 0, ads: 0 } })
+  })
+
+  it('carries the ad count into meta (it used to be dropped here)', () => {
+    const ds = buildDataset({ ...pr([rec({})]), skipped: { noLink: 1, ads: 3 } }, 'html', 'x')
+    expect(ds.meta.skipped).toEqual({ noLink: 1, posts: 0, ads: 3 })
   })
 
   it('falls back to the channel name as key when there is no id', () => {

@@ -18,7 +18,7 @@ const m = ds.meta
       ジャンル・事務所はタイトルやチャンネル名のキーワードから推定しているため、誤判定があります。「切り抜きから見始めたチャンネル」も推定です。「7日で10回に達した日」は、7日間で10回見た最初の日。
     </p>
     <p>
-      時刻はすべて {{ m.tzLabel }} 基準。リンクのない項目（削除された投稿など）{{ fmt(m.skipped.noLink) }} 件と、コミュニティ投稿 {{ fmt(m.skipped.posts) }} 件は集計に含めていません<template v-if="m.failed.count">。日付を読み取れなかった {{ fmt(m.failed.count) }} 件も除外しています</template>。
+      時刻はすべて {{ m.tzLabel }} 基準。リンクのない項目（削除された投稿など）{{ fmt(m.skipped.noLink) }} 件、コミュニティ投稿 {{ fmt(m.skipped.posts) }} 件<template v-if="m.skipped.ads">、広告の再生 {{ fmt(m.skipped.ads) }} 件</template>は集計に含めていません<template v-if="m.failed.count">。日付を読み取れなかった {{ fmt(m.failed.count) }} 件も除外しています</template>。
     </p>
     <details v-if="m.failed.samples.length" class="fail">
       <summary>日付を読み取れなかった記録の例</summary>

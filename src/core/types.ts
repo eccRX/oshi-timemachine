@@ -19,7 +19,7 @@ export interface ParseResult {
   tzLabel: string
   /**
    * 想定内のスキップ。noLink：リンクのない項目（削除済みの投稿、ショート動画作成ツールなど）。
-   * ads：広告の記録（JSON の details 付き。今のところ JSON だけ）
+   * ads：広告の記録（JSON は details 付き、HTML は caption に Details の段があるもの）
    */
   skipped: { noLink: number; ads?: number }
   /** 想定外の失敗（日付を解析できないなど）。samples は画面に出すだけで、どこにも送らない */
@@ -45,8 +45,8 @@ export interface DatasetMeta {
   fileName: string
   dateFormat: DateFormatId
   tzLabel: string
-  /** posts：コミュニティ投稿。集計しないので件数だけ残す */
-  skipped: { noLink: number; posts: number }
+  /** posts：コミュニティ投稿。ads：広告の記録。どちらも集計しないので件数だけ残す */
+  skipped: { noLink: number; posts: number; ads: number }
   failed: { count: number; samples: string[] }
 }
 

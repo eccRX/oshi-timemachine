@@ -29,6 +29,8 @@ interface Counts {
   watches: number
   videos?: number
   channels?: number
+  /** 広告の記録（集計しない）。誤判定がないことの確認にもなる */
+  ads?: number
 }
 const EXPECT_PATH = 'tests/real/expected.local.json'
 const EXPECT: { legacy?: Counts; fresh?: Counts } = existsSync(EXPECT_PATH) ? JSON.parse(readFileSync(EXPECT_PATH, 'utf8')) : {}
@@ -38,6 +40,7 @@ const expectCounts = (ds: Dataset, e: Counts) => {
   expect(watchCount(ds)).toBe(e.watches)
   if (e.videos !== undefined) expect(ds.videos.length).toBe(e.videos)
   if (e.channels !== undefined) expect(ds.channels.length).toBe(e.channels)
+  if (e.ads !== undefined) expect(ds.meta.skipped.ads).toBe(e.ads)
 }
 
 describe.skipIf(!existsSync(LEGACY) || !EXPECT.legacy)('legacy zh-TW export (old site data)', () => {
@@ -110,6 +113,7 @@ describe.skipIf(!existsSync(JA) || !existsSync(JSON_ZH))('zh-TW JSON export vs j
     expect(js.meta.dateFormat).toBe('iso')
     expect(js.tm.length).toBe(ja.tm.length)
     expect(js.meta.skipped.noLink).toBe(ja.meta.skipped.noLink)
+    expect(js.meta.skipped.ads).toBe(ja.meta.skipped.ads)
     expect(watchCount(js)).toBe(watchCount(ja))
     // JSON は UTC、HTML は現地時刻：このマシンのタイムゾーンで換算すれば 1 件ずつ一致するはず
     expect([...js.tm]).toEqual([...ja.tm])
